@@ -221,10 +221,10 @@ jobs:
           breaking() {
             awk -F'\t' '{ t[NR] = $1; k[NR] = $2; l[NR] = $3; if ($2 == "go") go[$1] } END { for (i = 1; i <= NR; i++) if ((k[i] == "go") == (t[i] in go) && !seen[k[i] FS l[i]]++) print k[i] FS l[i] }' "$RUNNER_TEMP/breaking" \
               | awk -F'\t' '
-                  $1 == "go" && match($2, /^(\(\*?)?[A-Za-z0-9_]+\)?\.[A-Za-z0-9_]+: /) { h = substr($2, 1, RLENGTH - 2); gsub(/[(*)]/, "", h); t = h; sub(/\..*/, "", t); sub(/^[^.]*\./, "", h); g[t] = ((t in g) ? g[t] "; " : t ": ") h " " substr($2, RLENGTH + 1); next }
-                  $1 == "go" && match($2, /^[A-Za-z0-9_]+: /) { r = substr($2, RLENGTH + 1); n[r] = ((r in n) ? n[r] ", " : "") substr($2, 1, RLENGTH - 2); next }
-                  $1 == "wire" && match($2, /^(GET|POST|PUT|PATCH|DELETE) [^ ]+ /) { t = substr($2, 1, RLENGTH - 1); g[t] = ((t in g) ? g[t] "; " : t ": ") substr($2, RLENGTH + 1); next }
-                  $1 == "wire" && match($2, /'\''[A-Z][A-Za-z0-9_]*\//) { t = substr($2, RSTART + 1, RLENGTH - 2); g[t] = ((t in g) ? g[t] "; " : "") $2; next }
+                  $1 == "go" && match($2, /^(\(\*?)?[A-Za-z0-9_]+\)?\.[A-Za-z0-9_]+: /) { h = substr($2, 1, RLENGTH - 2); gsub(/[(*)]/, "", h); t = h; sub(/\..*/, "", t); sub(/^[^.]*\./, "", h); p = (t in g) ? g[t] "; " : t ": "; g[t] = p h " " substr($2, RLENGTH + 1); next }
+                  $1 == "go" && match($2, /^[A-Za-z0-9_]+: /) { r = substr($2, RLENGTH + 1); p = (r in n) ? n[r] ", " : ""; n[r] = p substr($2, 1, RLENGTH - 2); next }
+                  $1 == "wire" && match($2, /^(GET|POST|PUT|PATCH|DELETE) [^ ]+ /) { t = substr($2, 1, RLENGTH - 1); p = (t in g) ? g[t] "; " : t ": "; g[t] = p substr($2, RLENGTH + 1); next }
+                  $1 == "wire" && match($2, /'\''[A-Z][A-Za-z0-9_]*\//) { t = substr($2, RSTART + 1, RLENGTH - 2); p = (t in g) ? g[t] "; " : ""; g[t] = p $2; next }
                   { g[$2] = $2 }
                   END { for (t in g) print t "\t" g[t]; for (r in n) print n[r] "\t" n[r] ": " r }' \
               | sort | awk -F'\t' '{ e = sprintf("feat: change %s\n\nBREAKING CHANGE: %s\n", $1, $2); if (size + length(e) > 40000) { more++; next } size += length(e); printf "%s", e }
