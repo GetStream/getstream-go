@@ -605,6 +605,8 @@ type CreateChannelTypeRequest struct {
 	MarkTypes *[]string `json:"mark_types,omitempty"`
 	// List of permissions for the channel type
 	Permissions *[]PolicyRequest `json:"permissions,omitempty"`
+	// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+	AutoTranslation *AutoTranslationConfig `json:"auto_translation,omitempty"`
 	// Sets thresholds for AI moderation
 	AutomodThresholds *Thresholds      `json:"automod_thresholds,omitempty"`
 	ChatPreferences   *ChatPreferences `json:"chat_preferences,omitempty"`
@@ -656,6 +658,8 @@ type UpdateChannelTypeRequest struct {
 	Commands    *[]string        `json:"commands,omitempty"`
 	MarkTypes   *[]string        `json:"mark_types,omitempty"`
 	Permissions *[]PolicyRequest `json:"permissions,omitempty"`
+	// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+	AutoTranslation *AutoTranslationConfig `json:"auto_translation,omitempty"`
 	// Sets thresholds for AI moderation
 	AutomodThresholds *Thresholds          `json:"automod_thresholds,omitempty"`
 	ChatPreferences   *ChatPreferences     `json:"chat_preferences,omitempty"`
@@ -4113,6 +4117,8 @@ type QueryAggregateCallStatsRequest struct {
 	ReportTypes *[]string `json:"report_types,omitempty"`
 }
 type GetDailyDigestRequest struct {
-	Date        *string `json:"-" query:"date"`
-	TargetAppID *string `json:"-" query:"target_app_id"`
+	Date          *string `json:"-" query:"date"`
+	TargetAppID   *string `json:"-" query:"target_app_id"`
+	View          *string `json:"-" query:"view"`
+	CallSessionID *string `json:"-" query:"call_session_id"`
 }
