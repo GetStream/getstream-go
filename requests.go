@@ -1190,6 +1190,10 @@ type ExportUsersRequest struct {
 	MessagesFrom *Timestamp `json:"messages_from,omitempty"`
 	// End of the message window, exclusive: messages with created_at < messages_to are exported. Must be after messages_from. When any of channel_cids, messages_from or messages_to is set, calls are omitted from the export.
 	MessagesTo *Timestamp `json:"messages_to,omitempty"`
+	// Replace other users' IDs and channel IDs in the export file with deterministic placeholders (user-<hash>, conversation-<hash>) derived from redact_salt, so the same ID maps to the same placeholder across files exported with the same salt. The exported user's own ID is kept. IDs are replaced wherever they appear (structured fields, custom data, attachment URLs, message text) once the export knows them. The export knows a user from the exported records: users the exported user mentioned, and users who pinned or deleted their messages or created their polls or calls; channel members are not loaded. Requires redact_salt and exactly one entry in user_ids. Limits: IDs shorter than 8 characters are replaced only when they are the whole string value, and an ID first seen after a record was written is not replaced in that earlier record.
+	RedactIds *bool `json:"redact_ids,omitempty"`
+	// Secret used to derive the placeholders (at most 255 characters). Required with redact_ids and rejected without it.
+	RedactSalt *string `json:"redact_salt,omitempty"`
 	// Limit the export to these channels, in type:id form (at most 100, not empty). Without it every channel of the users is exported.
 	ChannelCids *[]string `json:"channel_cids,omitempty"`
 }
@@ -1646,7 +1650,7 @@ type AddCommentRequest struct {
 	User *UserRequest `json:"user,omitempty"`
 }
 type AddCommentsBatchRequest struct {
-	// List of comments to add
+	// List of comments to add (max 100)
 	Comments []AddCommentRequest `json:"comments"`
 }
 type QueryCommentsRequest struct {
