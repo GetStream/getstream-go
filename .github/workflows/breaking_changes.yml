@@ -12,7 +12,7 @@ jobs:
   breaking-changes:
     name: Breaking changes check
     runs-on: { group: github-public-amd64 }
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
@@ -90,6 +90,53 @@ jobs:
             exit 1
           fi
           echo "::error::$new brings approved breaking changes (${added//$'\n'/, }). Add '!' to the PR title to release a major, or label the PR sdk-not-breaking and name each ticket in the PR body if none of them breaks this SDK. $hold"
+          exit 1
+      # A hand-written change never moves .spec-version, so the public API itself is compared too: apidiff over every package, and json tags, which apidiff does not compare.
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-go@v5
+        if: ${{ !cancelled() }}
+        with:
+          go-version: stable
+      - name: Public API stays compatible
+        if: ${{ !cancelled() }}
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          NOT_BREAKING: ${{ contains(github.event.pull_request.labels.*.name, 'sdk-not-breaking') }}
+        run: |
+          set -euo pipefail
+          # join needs its input sorted in the collation it compares with.
+          export LC_ALL=C
+          go install golang.org/x/exp/cmd/apidiff@v0.0.0-20260824195058-e88cd73687aa
+          apidiff=$(go env GOPATH)/bin/apidiff
+          # The checkout is the merge commit, whose first parent is the base tip, so the difference is this PR's alone.
+          git worktree add -q "$RUNNER_TEMP/base" HEAD^1
+          # One "dir/Type.Field TAB json tag" line per struct field.
+          tags() {
+            # shellcheck disable=SC2016
+            git -C "$1" ls-files '*.go' ':!:*_test.go' | (cd "$1" && xargs awk '
+              /^type [A-Za-z0-9_]+ struct \{/ { d = FILENAME; sub(/[^\/]*$/, "", d); t = d $2 }
+              /^}/ { t = "" }
+              t && /`json:"/ { match($0, /`json:"[^"]*"/); print t "." $1 "\t" substr($0, RSTART + 1, RLENGTH - 1) }
+            ') | sort -t "$(printf '\t')" -k1,1
+          }
+          (cd "$RUNNER_TEMP/base" && "$apidiff" -m -w "$RUNNER_TEMP/base.export" "$(go list -m)")
+          tags "$RUNNER_TEMP/base" > "$RUNNER_TEMP/base.tags"
+          tags . > "$RUNNER_TEMP/pr.tags"
+          {
+            # Struct comparability is not part of the SDK contract: every spec adds fields, and == on structs with pointer fields compares addresses.
+            "$apidiff" -m -incompatible "$RUNNER_TEMP/base.export" "$(go list -m)" | sed -n '/: old is comparable, new is not$/!s/^- //p'
+            join -t "$(printf '\t')" "$RUNNER_TEMP/base.tags" "$RUNNER_TEMP/pr.tags" | awk -F '\t' '$2 != $3 { print $1 ": json tag changed from " $2 " to " $3 }'
+          } > "$RUNNER_TEMP/incompatible"
+          if [ ! -s "$RUNNER_TEMP/incompatible" ]; then echo "the public API stays compatible"; exit 0; fi
+          echo "incompatible public API changes:"
+          cat "$RUNNER_TEMP/incompatible"
+          bang='^[a-z]+(\([^)]*\))?!:'
+          if [[ $TITLE =~ $bang ]]; then echo "the title marks a major"; exit 0; fi
+          if [ "$NOT_BREAKING" = true ]; then echo "labelled sdk-not-breaking"; exit 0; fi
+          echo "::error::This PR breaks the public API (listed above). Prefer a compatible change. To release a major, add '!' to the PR title; if no customer can hit these, label the PR sdk-not-breaking. If auto-merge is on, turn it off before adding '!', or the major merges as soon as this check passes."
           exit 1
       # release-please reads a BEGIN_COMMIT_OVERRIDE block in place of the title, so the block releases a major only through a BREAKING CHANGE footer, whatever the title says.
       - name: Title and changelog agree on a major
