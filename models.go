@@ -1527,6 +1527,7 @@ type Audience struct {
 	RetentionAt90pctMark  *float64            `json:"retention_at_90pct_mark,omitempty"`
 	RetentionAtMidpoint   *float64            `json:"retention_at_midpoint,omitempty"`
 	Shape                 *string             `json:"shape,omitempty"`
+	ConcurrencyMaxBy5min  *ConcurrencyBuckets `json:"concurrency_max_by_5min,omitempty"`
 }
 type AudioDefaultDevice string
 
@@ -1573,6 +1574,12 @@ type AudioSettingsResponse struct {
 	RedundantCodingEnabled bool                       `json:"redundant_coding_enabled"`
 	SpeakerDefaultOn       bool                       `json:"speaker_default_on"`
 	NoiseCancellation      *NoiseCancellationSettings `json:"noise_cancellation,omitempty"`
+}
+
+// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+type AutoTranslationConfig struct {
+	// How auto translation picks target languages from the languages of the channel's members
+	DetectMemberLanguages *DetectMemberLanguagesConfig `json:"detect_member_languages,omitempty"`
 }
 
 type AutomodDetailsResponse struct {
@@ -3612,6 +3619,8 @@ type ChannelConfig struct {
 	AllowedFlagReasons []string           `json:"allowed_flag_reasons,omitempty"`
 	Blocklists         []BlockListOptions `json:"blocklists,omitempty"`
 	MarkTypes          []string           `json:"mark_types,omitempty"`
+	// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+	AutoTranslation *AutoTranslationConfig `json:"auto_translation,omitempty"`
 	// Sets thresholds for AI moderation
 	AutomodThresholds *Thresholds      `json:"automod_thresholds,omitempty"`
 	ChatPreferences   *ChatPreferences `json:"chat_preferences,omitempty"`
@@ -3647,9 +3656,11 @@ type ChannelConfigOverrides struct {
 	// Enables or disables transcription of voice recordings
 	VoiceTranscription *bool `json:"voice_transcription,omitempty"`
 	// List of commands that channel supports
-	Commands        []string            `json:"commands,omitempty"`
-	ChatPreferences *ChatPreferences    `json:"chat_preferences,omitempty"`
-	Grants          map[string][]string `json:"grants,omitempty"`
+	Commands []string `json:"commands,omitempty"`
+	// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+	AutoTranslation *AutoTranslationConfig `json:"auto_translation,omitempty"`
+	ChatPreferences *ChatPreferences       `json:"chat_preferences,omitempty"`
+	Grants          map[string][]string    `json:"grants,omitempty"`
 }
 
 type ChannelConfigWithInfo struct {
@@ -3702,6 +3713,8 @@ type ChannelConfigWithInfo struct {
 	AllowedFlagReasons                  []string           `json:"allowed_flag_reasons,omitempty"`
 	Blocklists                          []BlockListOptions `json:"blocklists,omitempty"`
 	MarkTypes                           []string           `json:"mark_types,omitempty"`
+	// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+	AutoTranslation *AutoTranslationConfig `json:"auto_translation,omitempty"`
 	// Sets thresholds for AI moderation
 	AutomodThresholds *Thresholds         `json:"automod_thresholds,omitempty"`
 	ChatPreferences   *ChatPreferences    `json:"chat_preferences,omitempty"`
@@ -4425,6 +4438,8 @@ type ChannelTypeConfig struct {
 	AllowedFlagReasons []string           `json:"allowed_flag_reasons,omitempty"`
 	Blocklists         []BlockListOptions `json:"blocklists,omitempty"`
 	MarkTypes          []string           `json:"mark_types,omitempty"`
+	// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+	AutoTranslation *AutoTranslationConfig `json:"auto_translation,omitempty"`
 	// Sets thresholds for AI moderation
 	AutomodThresholds *Thresholds      `json:"automod_thresholds,omitempty"`
 	ChatPreferences   *ChatPreferences `json:"chat_preferences,omitempty"`
@@ -5228,6 +5243,12 @@ type CompositeRecordingResponse struct {
 	Status string `json:"status"`
 }
 
+type ConcurrencyBuckets struct {
+	BucketMinutes int    `json:"bucket_minutes"`
+	Start         string `json:"start"`
+	Max           []int  `json:"max"`
+}
+
 type ConcurrencyMinute struct {
 	Joins  int    `json:"joins"`
 	Leaves int    `json:"leaves"`
@@ -5267,8 +5288,10 @@ type ConfigOverridesRequest struct {
 	// Enable/disable transcription of voice recordings in this channel
 	VoiceTranscription *bool `json:"voice_transcription,omitempty"`
 	// List of available commands
-	Commands        []string         `json:"commands,omitempty"`
-	ChatPreferences *ChatPreferences `json:"chat_preferences,omitempty"`
+	Commands []string `json:"commands,omitempty"`
+	// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+	AutoTranslation *AutoTranslationConfig `json:"auto_translation,omitempty"`
+	ChatPreferences *ChatPreferences       `json:"chat_preferences,omitempty"`
 	// Permission grants modifiers
 	Grants map[string][]string `json:"grants,omitempty"`
 }
@@ -5458,6 +5481,8 @@ type CreateChannelTypeResponse struct {
 	AllowedFlagReasons []string           `json:"allowed_flag_reasons,omitempty"`
 	Blocklists         []BlockListOptions `json:"blocklists,omitempty"`
 	MarkTypes          []string           `json:"mark_types,omitempty"`
+	// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+	AutoTranslation *AutoTranslationConfig `json:"auto_translation,omitempty"`
 	// Sets thresholds for AI moderation
 	AutomodThresholds *Thresholds      `json:"automod_thresholds,omitempty"`
 	ChatPreferences   *ChatPreferences `json:"chat_preferences,omitempty"`
@@ -6124,6 +6149,14 @@ type DeliveryZoneSegment struct {
 	PoorPct         *float64 `json:"poor_pct,omitempty"`
 	SharePct        *float64 `json:"share_pct,omitempty"`
 	WatchSharePct   *float64 `json:"watch_share_pct,omitempty"`
+}
+
+// How auto translation picks target languages from the languages of the channel's members
+type DetectMemberLanguagesConfig struct {
+	// Number of most common member languages to translate into, next to the channel's auto_translation_language. The author's language is skipped without picking another. Between 1 and 5, defaults to 2
+	MaxLanguages *int `json:"max_languages,omitempty"`
+	// Percentage of all channel members that must have that language set for it to be picked. Between 0 and 100, defaults to 0
+	MinMemberShare *int `json:"min_member_share,omitempty"`
 }
 
 type DetectedURLResponse struct {
@@ -8028,6 +8061,8 @@ type GetChannelTypeResponse struct {
 	AllowedFlagReasons []string           `json:"allowed_flag_reasons,omitempty"`
 	Blocklists         []BlockListOptions `json:"blocklists,omitempty"`
 	MarkTypes          []string           `json:"mark_types,omitempty"`
+	// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+	AutoTranslation *AutoTranslationConfig `json:"auto_translation,omitempty"`
 	// Sets thresholds for AI moderation
 	AutomodThresholds *Thresholds      `json:"automod_thresholds,omitempty"`
 	ChatPreferences   *ChatPreferences `json:"chat_preferences,omitempty"`
@@ -10160,6 +10195,31 @@ type MessageSchemaSettings struct {
 	Message *MessageValidation `json:"message,omitempty"`
 	// The rules a reaction is checked against.
 	Reaction *ReactionValidation `json:"reaction,omitempty"`
+}
+
+// Emitted when a message write violates the app message schema while the schema is in report mode.
+type MessageSchemaViolationEvent struct {
+	// Date/time of creation
+	CreatedAt Timestamp `json:"created_at"`
+	// The ID of the message that violated the schema. The event is sent when the write is checked, so the message may never be stored: the write can fail later, and a channel update whose change is a no-op sends no system message
+	MessageID string `json:"message_id"`
+	// The write that was checked: send, update, partial_update, schedule, update_scheduled, live_location or system_message
+	Operation string `json:"operation"`
+	// The schema violations found
+	Violations []SchemaViolation `json:"violations"`
+	Custom     map[string]any    `json:"custom"`
+	// The type of event: "message.schema_violation" in this case
+	Type string `json:"type"`
+	// The CID of the channel the message was written to
+	Cid        *string    `json:"cid,omitempty"`
+	ReceivedAt *Timestamp `json:"received_at,omitempty"`
+	// The ID of the scheduled message, set for scheduled message writes
+	ScheduledMessageID *string                   `json:"scheduled_message_id,omitempty"`
+	User               *UserResponseCommonFields `json:"user,omitempty"`
+}
+
+func (e *MessageSchemaViolationEvent) GetEventType() string {
+	return e.Type
 }
 
 type MessageStatsResponse struct {
@@ -13270,6 +13330,29 @@ type ReactionResponse struct {
 	User UserResponse `json:"user"`
 }
 
+// Emitted when a reaction write violates the app message schema while the schema is in report mode.
+type ReactionSchemaViolationEvent struct {
+	// Date/time of creation
+	CreatedAt Timestamp `json:"created_at"`
+	// The ID of the message the reaction belongs to
+	MessageID string `json:"message_id"`
+	// The write that was checked, always reaction
+	Operation string `json:"operation"`
+	// The schema violations found
+	Violations []SchemaViolation `json:"violations"`
+	Custom     map[string]any    `json:"custom"`
+	// The type of event: "reaction.schema_violation" in this case
+	Type string `json:"type"`
+	// The CID of the channel the reaction was written to
+	Cid        *string                   `json:"cid,omitempty"`
+	ReceivedAt *Timestamp                `json:"received_at,omitempty"`
+	User       *UserResponseCommonFields `json:"user,omitempty"`
+}
+
+func (e *ReactionSchemaViolationEvent) GetEventType() string {
+	return e.Type
+}
+
 // Emitted when a reaction is updated on a message.
 type ReactionUpdatedEvent struct {
 	// Date/time of creation
@@ -14551,6 +14634,16 @@ type ScheduledMessagesFilter struct {
 	Cid *string `json:"cid,omitempty"`
 	// Only these statuses, as reported in each scheduled message's status. One or more of: scheduled, sending, failed
 	Status []ScheduledMessageQueryStatus `json:"status,omitempty"`
+}
+
+// One way a message or reaction breaks its schema or a frozen field
+type SchemaViolation struct {
+	// Human-readable explanation of the violation
+	Message string `json:"message"`
+	// JSON Pointer to the offending location in the validated document
+	Path string `json:"path"`
+	// The schema keyword that failed
+	Rule string `json:"rule"`
 }
 
 type ScoreBands struct {
@@ -16077,6 +16170,8 @@ type UpdateChannelTypeResponse struct {
 	AllowedFlagReasons []string           `json:"allowed_flag_reasons,omitempty"`
 	Blocklists         []BlockListOptions `json:"blocklists,omitempty"`
 	MarkTypes          []string           `json:"mark_types,omitempty"`
+	// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+	AutoTranslation *AutoTranslationConfig `json:"auto_translation,omitempty"`
 	// Sets thresholds for AI moderation
 	AutomodThresholds *Thresholds      `json:"automod_thresholds,omitempty"`
 	ChatPreferences   *ChatPreferences `json:"chat_preferences,omitempty"`

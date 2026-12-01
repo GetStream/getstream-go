@@ -168,6 +168,7 @@ const (
 	EventTypeMessageNew                         = "message.new"
 	EventTypeMessagePending                     = "message.pending"
 	EventTypeMessageRead                        = "message.read"
+	EventTypeMessageSchemaViolation             = "message.schema_violation"
 	EventTypeMessageUnblocked                   = "message.unblocked"
 	EventTypeMessageUndeleted                   = "message.undeleted"
 	EventTypeMessageUpdated                     = "message.updated"
@@ -190,6 +191,7 @@ const (
 	EventTypePollVoteRemoved                    = "poll.vote_removed"
 	EventTypeReactionDeleted                    = "reaction.deleted"
 	EventTypeReactionNew                        = "reaction.new"
+	EventTypeReactionSchemaViolation            = "reaction.schema_violation"
 	EventTypeReactionUpdated                    = "reaction.updated"
 	EventTypeReminderCreated                    = "reminder.created"
 	EventTypeReminderDeleted                    = "reminder.deleted"
@@ -607,6 +609,8 @@ func ParseWebhookEvent(rawEvent []byte) (WebhookEvent, error) {
 		event = new(PendingMessageEvent)
 	case "message.read":
 		event = new(MessageReadEvent)
+	case "message.schema_violation":
+		event = new(MessageSchemaViolationEvent)
 	case "message.unblocked":
 		event = new(MessageUnblockedEvent)
 	case "message.undeleted":
@@ -651,6 +655,8 @@ func ParseWebhookEvent(rawEvent []byte) (WebhookEvent, error) {
 		event = new(ReactionDeletedEvent)
 	case "reaction.new":
 		event = new(ReactionNewEvent)
+	case "reaction.schema_violation":
+		event = new(ReactionSchemaViolationEvent)
 	case "reaction.updated":
 		event = new(ReactionUpdatedEvent)
 	case "reminder.created":
