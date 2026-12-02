@@ -1507,8 +1507,10 @@ type Attachment struct {
 }
 
 type AttachmentTranscriptResponse struct {
-	// Why the recording could not be transcribed: unsupported_format, too_large, blocked_url, fetch_failed or invalid_response
+	// Why the recording could not be transcribed: too_large, unsupported_format or unavailable. Treat unknown values as unavailable
 	Error *string `json:"error,omitempty"`
+	// pending while the recording is queued for transcription, then completed (with text) or failed (with error). Transcripts stored before the status existed have none
+	Status *string `json:"status,omitempty"`
 	// Transcribed text of the recording
 	Text *string `json:"text,omitempty"`
 	// Languages detected in the recording
