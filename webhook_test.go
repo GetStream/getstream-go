@@ -220,6 +220,7 @@ func TestParseWebhookEvent(t *testing.T) {
 		{"parse ingress.error", []byte(`{"type":"ingress.error"}`), "ingress.error", false},
 		{"parse ingress.started", []byte(`{"type":"ingress.started"}`), "ingress.started", false},
 		{"parse ingress.stopped", []byte(`{"type":"ingress.stopped"}`), "ingress.stopped", false},
+		{"parse ingress.stream_key.rejected", []byte(`{"type":"ingress.stream_key.rejected"}`), "ingress.stream_key.rejected", false},
 		{"parse member.added", []byte(`{"type":"member.added"}`), "member.added", false},
 		{"parse member.removed", []byte(`{"type":"member.removed"}`), "member.removed", false},
 		{"parse member.updated", []byte(`{"type":"member.updated"}`), "member.updated", false},

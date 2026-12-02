@@ -160,6 +160,7 @@ const (
 	EventTypeIngressError                       = "ingress.error"
 	EventTypeIngressStarted                     = "ingress.started"
 	EventTypeIngressStopped                     = "ingress.stopped"
+	EventTypeIngressStreamKeyRejected           = "ingress.stream_key.rejected"
 	EventTypeMemberAdded                        = "member.added"
 	EventTypeMemberRemoved                      = "member.removed"
 	EventTypeMemberUpdated                      = "member.updated"
@@ -593,6 +594,8 @@ func ParseWebhookEvent(rawEvent []byte) (WebhookEvent, error) {
 		event = new(IngressStartedEvent)
 	case "ingress.stopped":
 		event = new(IngressStoppedEvent)
+	case "ingress.stream_key.rejected":
+		event = new(IngressStreamKeyRejectedEvent)
 	case "member.added":
 		event = new(MemberAddedEvent)
 	case "member.removed":
