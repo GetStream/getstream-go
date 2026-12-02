@@ -116,13 +116,13 @@ jobs:
           apidiff=$(go env GOPATH)/bin/apidiff
           # The checkout is the merge commit, whose first parent is the base tip, so the difference is this PR's alone.
           git worktree add -q "$RUNNER_TEMP/base" HEAD^1
-          # One "dir/Type.Field TAB json tag" line per struct field.
+          # One "dir/Type.Field TAB json tag" line per exported struct field, "none" for an untagged one, so gaining or losing a tag shows too.
           tags() {
             # shellcheck disable=SC2016
             git -C "$1" ls-files '*.go' ':!:*_test.go' | (cd "$1" && xargs awk '
-              /^type [A-Za-z0-9_]+ struct \{/ { d = FILENAME; sub(/[^\/]*$/, "", d); t = d $2 }
+              /^type [A-Za-z0-9_]+(\[.*\])? struct \{/ { d = FILENAME; sub(/[^\/]*$/, "", d); n = $2; sub(/\[.*/, "", n); t = d n }
               /^}/ { t = "" }
-              t && /`json:"/ { match($0, /`json:"[^"]*"/); print t "." $1 "\t" substr($0, RSTART + 1, RLENGTH - 1) }
+              t && /^\t[A-Z]/ { j = "none"; if (match($0, /`json:"[^"]*"/)) j = substr($0, RSTART + 1, RLENGTH - 1); print t "." $1 "\t" j }
             ') | sort -t "$(printf '\t')" -k1,1
           }
           (cd "$RUNNER_TEMP/base" && "$apidiff" -m -w "$RUNNER_TEMP/base.export" "$(go list -m)")
@@ -139,10 +139,11 @@ jobs:
           bang='^[a-z]+(\([^)]*\))?!:'
           if [[ $TITLE =~ $bang ]]; then echo "the title marks a major"; exit 0; fi
           if [ "$NOT_BREAKING" = true ]; then echo "labelled sdk-not-breaking"; exit 0; fi
-          echo "::error::This PR breaks the public API (listed above). Prefer a compatible change. To release a major, add '!' to the PR title; if no customer can hit these, label the PR sdk-not-breaking. If auto-merge is on, turn it off before adding '!', or the major merges as soon as this check passes."
+          echo "::error::This PR breaks the public API (listed above). Prefer a compatible change. To release a major, add '!' to the PR title, plus a BREAKING CHANGE footer if the body has a BEGIN_COMMIT_OVERRIDE block; if no customer can hit these, label the PR sdk-not-breaking. If auto-merge is on, turn it off before adding '!', or the major merges as soon as this check passes."
           exit 1
       # release-please reads a BEGIN_COMMIT_OVERRIDE block in place of the title, so the block releases a major only through a BREAKING CHANGE footer, whatever the title says.
       - name: Title and changelog agree on a major
+        if: ${{ !cancelled() }}
         env:
           TITLE: ${{ github.event.pull_request.title }}
           BODY: ${{ github.event.pull_request.body }}
