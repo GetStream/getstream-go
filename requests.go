@@ -4019,6 +4019,24 @@ type UpdateCallTypeRequest struct {
 }
 type GetEdgesRequest struct {
 }
+type CreateIngressStreamKeyRequest struct {
+	// ID of the stream key, chosen by you. Using the user's ID lets you address the key without storing anything
+	ID string `json:"id"`
+	// User the stream joins the call as. Use a dedicated user per stream key
+	UserID string `json:"user_id"`
+}
+type DeleteIngressStreamKeyRequest struct {
+}
+type GetIngressStreamKeyRequest struct {
+}
+type UnbindIngressStreamKeyRequest struct {
+}
+type BindIngressStreamKeyRequest struct {
+	// ID of the call
+	CallID string `json:"call_id"`
+	// Type of the call
+	CallType string `json:"call_type"`
+}
 type ResolveSipAuthRequest struct {
 	// SIP caller number
 	SipCallerNumber string `json:"sip_caller_number"`

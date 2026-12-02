@@ -415,6 +415,41 @@ func TestVideoGetEdges(t *testing.T) {
 	_, err = client.Video().GetEdges(context.Background(), &getstream.GetEdgesRequest{})
 	require.NoError(t, err)
 }
+func TestVideoCreateIngressStreamKey(t *testing.T) {
+	client, err := getstream.NewClient("key", "secret", getstream.WithHTTPClient(&StubHTTPClient{}))
+	require.NoError(t, err)
+
+	_, err = client.Video().CreateIngressStreamKey(context.Background(), &getstream.CreateIngressStreamKeyRequest{})
+	require.NoError(t, err)
+}
+func TestVideoDeleteIngressStreamKey(t *testing.T) {
+	client, err := getstream.NewClient("key", "secret", getstream.WithHTTPClient(&StubHTTPClient{}))
+	require.NoError(t, err)
+
+	_, err = client.Video().DeleteIngressStreamKey(context.Background(), "", &getstream.DeleteIngressStreamKeyRequest{})
+	require.NoError(t, err)
+}
+func TestVideoGetIngressStreamKey(t *testing.T) {
+	client, err := getstream.NewClient("key", "secret", getstream.WithHTTPClient(&StubHTTPClient{}))
+	require.NoError(t, err)
+
+	_, err = client.Video().GetIngressStreamKey(context.Background(), "", &getstream.GetIngressStreamKeyRequest{})
+	require.NoError(t, err)
+}
+func TestVideoUnbindIngressStreamKey(t *testing.T) {
+	client, err := getstream.NewClient("key", "secret", getstream.WithHTTPClient(&StubHTTPClient{}))
+	require.NoError(t, err)
+
+	_, err = client.Video().UnbindIngressStreamKey(context.Background(), "", &getstream.UnbindIngressStreamKeyRequest{})
+	require.NoError(t, err)
+}
+func TestVideoBindIngressStreamKey(t *testing.T) {
+	client, err := getstream.NewClient("key", "secret", getstream.WithHTTPClient(&StubHTTPClient{}))
+	require.NoError(t, err)
+
+	_, err = client.Video().BindIngressStreamKey(context.Background(), "", &getstream.BindIngressStreamKeyRequest{})
+	require.NoError(t, err)
+}
 func TestVideoResolveSipAuth(t *testing.T) {
 	client, err := getstream.NewClient("key", "secret", getstream.WithHTTPClient(&StubHTTPClient{}))
 	require.NoError(t, err)

@@ -1743,6 +1743,11 @@ type BatchQueryCommentReactionsResponse struct {
 	Prev      *string                 `json:"prev,omitempty"`
 }
 
+// Response confirming the stream key was bound
+type BindIngressStreamKeyResponse struct {
+	Duration string `json:"duration"`
+}
+
 type BlendArrangeConfig struct {
 	// Minimum gap, 0 to 50, for every source without a min_gap entry
 	DefaultMinGap *int `json:"default_min_gap,omitempty"`
@@ -5568,6 +5573,17 @@ type CreateImportV2TaskResponse struct {
 	Settings  ImportV2TaskSettings `json:"settings"`
 }
 
+// Response containing the created stream key
+type CreateIngressStreamKeyResponse struct {
+	Duration string `json:"duration"`
+	// The app's ingest URL, pasted into the encoder's Server field
+	IngestUrl string `json:"ingest_url"`
+	// The stream key's secret, pasted into the encoder's Stream Key field
+	Secret string `json:"secret"`
+	// A stream key for the static RTMP ingest URL. The secret is returned only by the create and get endpoints
+	StreamKey IngressStreamKeyResponse `json:"stream_key"`
+}
+
 type CreateMembershipLevelResponse struct {
 	Duration        string                  `json:"duration"`
 	MembershipLevel MembershipLevelResponse `json:"membership_level"`
@@ -5950,6 +5966,11 @@ type DeleteHistoryWindowTeamsResponse struct {
 // Basic response information
 type DeleteImportV2TaskResponse struct {
 	// Duration of the request in milliseconds
+	Duration string `json:"duration"`
+}
+
+// Response confirming the stream key was deleted
+type DeleteIngressStreamKeyResponse struct {
 	Duration string `json:"duration"`
 }
 
@@ -8301,6 +8322,17 @@ type GetImportV2TaskResponse struct {
 	Result    map[string]any       `json:"result,omitempty"`
 }
 
+// Response containing the stream key and its secret
+type GetIngressStreamKeyResponse struct {
+	Duration string `json:"duration"`
+	// The app's ingest URL, pasted into the encoder's Server field
+	IngestUrl string `json:"ingest_url"`
+	// The stream key's secret, pasted into the encoder's Stream Key field
+	Secret string `json:"secret"`
+	// A stream key for the static RTMP ingest URL. The secret is returned only by the create and get endpoints
+	StreamKey IngressStreamKeyResponse `json:"stream_key"`
+}
+
 type GetManyMessagesResponse struct {
 	Duration string `json:"duration"`
 	// List of messages
@@ -8961,6 +8993,53 @@ type IngressStoppedEvent struct {
 
 func (e *IngressStoppedEvent) GetEventType() string {
 	return e.Type
+}
+
+// This event is sent to the backend when an encoder's connection with a stream key is rejected
+type IngressStreamKeyRejectedEvent struct {
+	CreatedAt Timestamp `json:"created_at"`
+	// Why the connection was rejected: no_binding (the stream key is not bound to a call) or call_ended (the bound call has ended; deleting a call ends it). New reasons may be added
+	Reason string `json:"reason"`
+	// ID of the stream key
+	StreamKeyID string `json:"stream_key_id"`
+	// User of the stream key
+	UserID string `json:"user_id"`
+	// The type of event: "ingress.stream_key.rejected" in this case
+	Type string `json:"type"`
+	// The call the stream key was bound to, or null
+	CallCid *string `json:"call_cid,omitempty"`
+}
+
+func (e *IngressStreamKeyRejectedEvent) GetEventType() string {
+	return e.Type
+}
+
+// Last rejection of a stream key
+type IngressStreamKeyRejectionResponse struct {
+	// When the connection was rejected
+	At Timestamp `json:"at"`
+	// Why the connection was rejected: no_binding or call_ended. New reasons may be added
+	Reason string `json:"reason"`
+}
+
+// A stream key for the static RTMP ingest URL. The secret is returned only by the create and get endpoints
+type IngressStreamKeyResponse struct {
+	// Creation timestamp
+	CreatedAt Timestamp `json:"created_at"`
+	// Unique identifier of the stream key
+	ID string `json:"id"`
+	// Last update timestamp
+	UpdatedAt Timestamp `json:"updated_at"`
+	// User the stream joins the call as
+	UserID string `json:"user_id"`
+	// When the stream key was last bound
+	BoundAt *Timestamp `json:"bound_at,omitempty"`
+	// CID of the call the stream key is bound to, or null
+	BoundCallCid *string `json:"bound_call_cid,omitempty"`
+	// When an encoder last connected with this stream key
+	LastUsedAt *Timestamp `json:"last_used_at,omitempty"`
+	// Last rejection of a stream key
+	LastRejection *IngressStreamKeyRejectionResponse `json:"last_rejection,omitempty"`
 }
 
 type IngressVideoEncodingOptions struct {
@@ -15865,6 +15944,11 @@ type UnbanActionRequestPayload struct {
 }
 
 type UnbanResponse struct {
+	Duration string `json:"duration"`
+}
+
+// Response confirming the stream key was unbound
+type UnbindIngressStreamKeyResponse struct {
 	Duration string `json:"duration"`
 }
 

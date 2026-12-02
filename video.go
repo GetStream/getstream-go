@@ -673,6 +673,53 @@ func (c *VideoClient) GetEdges(ctx context.Context, request *GetEdgesRequest) (*
 	return res, err
 }
 
+// Creates a stream key for the app's static RTMP ingest URL. Bind it to a call before streaming
+func (c *VideoClient) CreateIngressStreamKey(ctx context.Context, request *CreateIngressStreamKeyRequest) (*StreamResponse[CreateIngressStreamKeyResponse], error) {
+	var result CreateIngressStreamKeyResponse
+	res, err := MakeRequest[CreateIngressStreamKeyRequest, CreateIngressStreamKeyResponse](c.client, ctx, "POST", "/api/v2/video/ingress/stream_keys", nil, request, &result, nil)
+	return res, err
+}
+
+// Deletes a stream key. New connections with its secret are rejected. Streams already live are not affected
+func (c *VideoClient) DeleteIngressStreamKey(ctx context.Context, id string, request *DeleteIngressStreamKeyRequest) (*StreamResponse[DeleteIngressStreamKeyResponse], error) {
+	var result DeleteIngressStreamKeyResponse
+	pathParams := map[string]string{
+		"id": id,
+	}
+	res, err := MakeRequest[any, DeleteIngressStreamKeyResponse](c.client, ctx, "DELETE", "/api/v2/video/ingress/stream_keys/{id}", nil, nil, &result, pathParams)
+	return res, err
+}
+
+// Returns a stream key with its secret, so it can be shown again to a streamer who lost it
+func (c *VideoClient) GetIngressStreamKey(ctx context.Context, id string, request *GetIngressStreamKeyRequest) (*StreamResponse[GetIngressStreamKeyResponse], error) {
+	var result GetIngressStreamKeyResponse
+	pathParams := map[string]string{
+		"id": id,
+	}
+	res, err := MakeRequest[any, GetIngressStreamKeyResponse](c.client, ctx, "GET", "/api/v2/video/ingress/stream_keys/{id}", nil, nil, &result, pathParams)
+	return res, err
+}
+
+// Removes a stream key's binding. New connections are rejected as no_binding until it is bound again. Streams already live are not affected
+func (c *VideoClient) UnbindIngressStreamKey(ctx context.Context, id string, request *UnbindIngressStreamKeyRequest) (*StreamResponse[UnbindIngressStreamKeyResponse], error) {
+	var result UnbindIngressStreamKeyResponse
+	pathParams := map[string]string{
+		"id": id,
+	}
+	res, err := MakeRequest[any, UnbindIngressStreamKeyResponse](c.client, ctx, "DELETE", "/api/v2/video/ingress/stream_keys/{id}/binding", nil, nil, &result, pathParams)
+	return res, err
+}
+
+// Binds a stream key to a call, replacing any previous binding. Every connection streams into the bound call until the call ends or another call is bound. The stream key's user needs permission to join and publish in the call. The binding is read when an encoder connects, so streams already live stay in their call
+func (c *VideoClient) BindIngressStreamKey(ctx context.Context, id string, request *BindIngressStreamKeyRequest) (*StreamResponse[BindIngressStreamKeyResponse], error) {
+	var result BindIngressStreamKeyResponse
+	pathParams := map[string]string{
+		"id": id,
+	}
+	res, err := MakeRequest[BindIngressStreamKeyRequest, BindIngressStreamKeyResponse](c.client, ctx, "PUT", "/api/v2/video/ingress/stream_keys/{id}/binding", nil, request, &result, pathParams)
+	return res, err
+}
+
 // Determine authentication requirements for an inbound SIP call before sending a digest challenge
 func (c *VideoClient) ResolveSipAuth(ctx context.Context, request *ResolveSipAuthRequest) (*StreamResponse[ResolveSipAuthResponse], error) {
 	var result ResolveSipAuthResponse
