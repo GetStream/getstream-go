@@ -1132,13 +1132,15 @@ type AppResponseFields struct {
 	// A boolean value determining if async url enrichment is enabled.
 	AsyncUrlEnrichEnabled bool `json:"async_url_enrich_enabled"`
 	// A boolean value determining if auto translation is enabled.
-	AutoTranslationEnabled                bool   `json:"auto_translation_enabled"`
-	BeforeMessageSendHookSystemMessages   bool   `json:"before_message_send_hook_system_messages"`
-	CampaignEnabled                       bool   `json:"campaign_enabled"`
-	CdnExpirationSeconds                  int    `json:"cdn_expiration_seconds"`
-	CustomActionHandlerUrl                string `json:"custom_action_handler_url"`
-	DisableAuthChecks                     bool   `json:"disable_auth_checks"`
-	DisablePermissionsChecks              bool   `json:"disable_permissions_checks"`
+	AutoTranslationEnabled              bool   `json:"auto_translation_enabled"`
+	BeforeMessageSendHookSystemMessages bool   `json:"before_message_send_hook_system_messages"`
+	CampaignEnabled                     bool   `json:"campaign_enabled"`
+	CdnExpirationSeconds                int    `json:"cdn_expiration_seconds"`
+	CustomActionHandlerUrl              string `json:"custom_action_handler_url"`
+	DisableAuthChecks                   bool   `json:"disable_auth_checks"`
+	DisablePermissionsChecks            bool   `json:"disable_permissions_checks"`
+	// Whether outbound webhook payloads (HTTP, SQS, SNS and Pub/Sub) are gzip-compressed.
+	EnableHookPayloadCompression          bool   `json:"enable_hook_payload_compression"`
 	EnforceUniqueUsernames                string `json:"enforce_unique_usernames"`
 	FeedAuditLogsEnabled                  bool   `json:"feed_audit_logs_enabled"`
 	GuestUserCreationDisabled             bool   `json:"guest_user_creation_disabled"`
