@@ -3599,6 +3599,8 @@ type ChannelConfig struct {
 	DeliveryEvents                 bool                      `json:"delivery_events"`
 	MarkMessagesPending            bool                      `json:"mark_messages_pending"`
 	MaxMessageLength               int                       `json:"max_message_length"`
+	MessageDeleteWindow            int                       `json:"message_delete_window"`
+	MessageEditWindow              int                       `json:"message_edit_window"`
 	MessageRetention               string                    `json:"message_retention"`
 	Mutes                          bool                      `json:"mutes"`
 	Name                           string                    `json:"name"`
@@ -3686,6 +3688,8 @@ type ChannelConfigWithInfo struct {
 	DeliveryEvents                 bool                      `json:"delivery_events"`
 	MarkMessagesPending            bool                      `json:"mark_messages_pending"`
 	MaxMessageLength               int                       `json:"max_message_length"`
+	MessageDeleteWindow            int                       `json:"message_delete_window"`
+	MessageEditWindow              int                       `json:"message_edit_window"`
 	MessageRetention               string                    `json:"message_retention"`
 	Mutes                          bool                      `json:"mutes"`
 	Name                           string                    `json:"name"`
@@ -4417,6 +4421,8 @@ type ChannelTypeConfig struct {
 	DeliveryEvents                 bool                      `json:"delivery_events"`
 	MarkMessagesPending            bool                      `json:"mark_messages_pending"`
 	MaxMessageLength               int                       `json:"max_message_length"`
+	MessageDeleteWindow            int                       `json:"message_delete_window"`
+	MessageEditWindow              int                       `json:"message_edit_window"`
 	MessageRetention               string                    `json:"message_retention"`
 	Mutes                          bool                      `json:"mutes"`
 	Name                           string                    `json:"name"`
@@ -5460,6 +5466,8 @@ type CreateChannelTypeResponse struct {
 	Duration                       string              `json:"duration"`
 	MarkMessagesPending            bool                `json:"mark_messages_pending"`
 	MaxMessageLength               int                 `json:"max_message_length"`
+	MessageDeleteWindow            int                 `json:"message_delete_window"`
+	MessageEditWindow              int                 `json:"message_edit_window"`
 	MessageRetention               string              `json:"message_retention"`
 	Mutes                          bool                `json:"mutes"`
 	Name                           string              `json:"name"`
@@ -8056,6 +8064,8 @@ type GetChannelTypeResponse struct {
 	Duration                       string              `json:"duration"`
 	MarkMessagesPending            bool                `json:"mark_messages_pending"`
 	MaxMessageLength               int                 `json:"max_message_length"`
+	MessageDeleteWindow            int                 `json:"message_delete_window"`
+	MessageEditWindow              int                 `json:"message_edit_window"`
 	MessageRetention               string              `json:"message_retention"`
 	Mutes                          bool                `json:"mutes"`
 	Name                           string              `json:"name"`
@@ -16242,6 +16252,8 @@ type UpdateChannelTypeResponse struct {
 	Duration                       string              `json:"duration"`
 	MarkMessagesPending            bool                `json:"mark_messages_pending"`
 	MaxMessageLength               int                 `json:"max_message_length"`
+	MessageDeleteWindow            int                 `json:"message_delete_window"`
+	MessageEditWindow              int                 `json:"message_edit_window"`
 	MessageRetention               string              `json:"message_retention"`
 	Mutes                          bool                `json:"mutes"`
 	Name                           string              `json:"name"`

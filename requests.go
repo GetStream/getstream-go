@@ -559,6 +559,10 @@ type CreateChannelTypeRequest struct {
 	DeliveryEvents *bool `json:"delivery_events,omitempty"`
 	// Mark messages pending
 	MarkMessagesPending *bool `json:"mark_messages_pending,omitempty"`
+	// Seconds after creation during which the author can delete their own message, 0 means no limit
+	MessageDeleteWindow *int `json:"message_delete_window,omitempty"`
+	// Seconds after creation during which the author can edit their own message, 0 means no limit
+	MessageEditWindow *int `json:"message_edit_window,omitempty"`
 	// Message retention. One of: infinite, numeric
 	MessageRetention *string `json:"message_retention,omitempty"`
 	// Mutes
@@ -631,6 +635,8 @@ type UpdateChannelTypeRequest struct {
 	DeliveryEvents      *bool                      `json:"delivery_events,omitempty"`
 	MarkMessagesPending *bool                      `json:"mark_messages_pending,omitempty"`
 	MaxMessageLength    *int                       `json:"max_message_length,omitempty"`
+	MessageDeleteWindow *int                       `json:"message_delete_window,omitempty"`
+	MessageEditWindow   *int                       `json:"message_edit_window,omitempty"`
 	MessageRetention    *string                    `json:"message_retention,omitempty"`
 	Mutes               *bool                      `json:"mutes,omitempty"`
 	PartitionSize       *int                       `json:"partition_size,omitempty"`
