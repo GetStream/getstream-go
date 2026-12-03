@@ -94,7 +94,7 @@ jobs:
             if [ "${2:-}" = quiet ]; then echo "::notice::#$num $1, so a human merges it"; else human "$1"; fi
             exit 0
           }
-          # The approved breaking-change tickets the spec at commit $1 brings over the spec on $base, from the same lists as tickets() below.
+          # The approved breaking-change tickets the spec at commit $1 brings over the spec on $base, from the same lists as the Breaking changes check.
           new_tickets() {
             local ref tag
             for ref in "$base" "$1"; do
