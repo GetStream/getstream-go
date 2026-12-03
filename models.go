@@ -10243,9 +10243,7 @@ type MessageResponse struct {
 	OwnMarks []OwnMarkResponse `json:"own_marks,omitempty"`
 	// List of users who participate in thread
 	ThreadParticipants []UserResponse `json:"thread_participants,omitempty"`
-	// User response object
-	DeletedBy *UserResponse  `json:"deleted_by,omitempty"`
-	Draft     *DraftResponse `json:"draft,omitempty"`
+	Draft              *DraftResponse `json:"draft,omitempty"`
 	// Object with translations. Key `language` contains the original language key. Other keys contain translations
 	I18n map[string]string `json:"i18n,omitempty"`
 	// Contains image moderation information
@@ -14877,9 +14875,7 @@ type SearchResultMessage struct {
 	OwnMarks             []OwnMarkResponse   `json:"own_marks,omitempty"`
 	ThreadParticipants   []UserResponse      `json:"thread_participants,omitempty"`
 	// Represents channel in chat
-	Channel *ChannelResponse `json:"channel,omitempty"`
-	// User response object
-	DeletedBy               *UserResponse                           `json:"deleted_by,omitempty"`
+	Channel                 *ChannelResponse                        `json:"channel,omitempty"`
 	Draft                   *DraftResponse                          `json:"draft,omitempty"`
 	I18n                    map[string]string                       `json:"i18n,omitempty"`
 	ImageLabels             map[string][]string                     `json:"image_labels,omitempty"`
