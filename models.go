@@ -53,21 +53,23 @@ type AIVideoConfig struct {
 }
 
 type AIVideoConfigRequest struct {
-	Async            *bool                 `json:"async,omitempty"`
-	Enabled          *bool                 `json:"enabled,omitempty"`
-	OcrRules         []OCRRule             `json:"ocr_rules,omitempty"`
-	OcrSeverityRules []BodyguardRule       `json:"ocr_severity_rules,omitempty"`
-	Rules            []AWSRekognitionRule  `json:"rules,omitempty"`
-	AudioConfig      *AIAudioConfigRequest `json:"audio_config,omitempty"`
+	Async            *bool                  `json:"async,omitempty"`
+	Enabled          *bool                  `json:"enabled,omitempty"`
+	OcrRules         []OCRRule              `json:"ocr_rules,omitempty"`
+	OcrSeverityRules []BodyguardRule        `json:"ocr_severity_rules,omitempty"`
+	Rules            []AWSRekognitionRule   `json:"rules,omitempty"`
+	AudioConfig      *AIAudioConfigRequest  `json:"audio_config,omitempty"`
+	KeyframeConfig   *KeyframeConfigRequest `json:"keyframe_config,omitempty"`
 }
 
 type AIVideoConfigResponse struct {
-	Enabled          bool                   `json:"enabled"`
-	Rules            []AWSRekognitionRule   `json:"rules"`
-	Async            *bool                  `json:"async,omitempty"`
-	OcrRules         []OCRRule              `json:"ocr_rules,omitempty"`
-	OcrSeverityRules []BodyguardRule        `json:"ocr_severity_rules,omitempty"`
-	AudioConfig      *AIAudioConfigResponse `json:"audio_config,omitempty"`
+	Enabled          bool                    `json:"enabled"`
+	Rules            []AWSRekognitionRule    `json:"rules"`
+	Async            *bool                   `json:"async,omitempty"`
+	OcrRules         []OCRRule               `json:"ocr_rules,omitempty"`
+	OcrSeverityRules []BodyguardRule         `json:"ocr_severity_rules,omitempty"`
+	AudioConfig      *AIAudioConfigResponse  `json:"audio_config,omitempty"`
+	KeyframeConfig   *KeyframeConfigResponse `json:"keyframe_config,omitempty"`
 }
 
 type APIError struct {
@@ -9173,6 +9175,24 @@ type Joins struct {
 	FailureStages     map[string]int `json:"failure_stages"`
 	JoinAttempts      *int           `json:"join_attempts,omitempty"`
 	JoinSuccessRate   *float64       `json:"join_success_rate,omitempty"`
+}
+
+type KeyframeConfigRequest struct {
+	// Stop scoring frames once one reaches the highest action the video rules can produce. The video's action is the same as scoring every frame, but its labels and per-frame results cover only the frames scored. Has no effect while a moderation rule has a video_content, video_rule or ocr_content condition, since those read the labels or text of every frame. Defaults to false
+	EarlyStop *bool `json:"early_stop,omitempty"`
+	// Frames sampled per second of video for keyframe moderation. 0 or omitted uses 1.0; otherwise between 0.017 and 1.0. At most 100 frames are taken from a video, spread evenly over its length
+	FramesPerSecond *float64 `json:"frames_per_second,omitempty"`
+	// How sampled frames are chosen for scoring. uniform (default) scores every sampled frame; scene_change scores a sampled frame only when the scene changed, it is the first frame, or 10 s passed since the last scored frame
+	Strategy *string `json:"strategy,omitempty"`
+}
+
+type KeyframeConfigResponse struct {
+	// Stop scoring frames once one reaches the highest action the video rules can produce. The video's action is the same as scoring every frame, but its labels and per-frame results cover only the frames scored. Has no effect while a moderation rule has a video_content, video_rule or ocr_content condition, since those read the labels or text of every frame. Defaults to false
+	EarlyStop *bool `json:"early_stop,omitempty"`
+	// Frames sampled per second of video for keyframe moderation. 0 or omitted uses 1.0; otherwise between 0.017 and 1.0. At most 100 frames are taken from a video, spread evenly over its length
+	FramesPerSecond *float64 `json:"frames_per_second,omitempty"`
+	// How sampled frames are chosen for scoring. uniform (default) scores every sampled frame; scene_change scores a sampled frame only when the scene changed, it is the first frame, or 10 s passed since the last scored frame
+	Strategy *string `json:"strategy,omitempty"`
 }
 
 type KeyframeOCRRuleParameters struct {
