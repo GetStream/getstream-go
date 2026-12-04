@@ -1961,6 +1961,18 @@ type PinActivityRequest struct {
 	// User request object
 	User *UserRequest `json:"user,omitempty"`
 }
+type QueryFeedBansRequest struct {
+	// Include expired bans in addition to active bans. Defaults to false.
+	IncludeExpired *bool `json:"include_expired,omitempty"`
+	// Page size. Defaults to 25; maximum 100.
+	Limit *int `json:"limit,omitempty"`
+	// Cursor for the next page
+	Next *string `json:"next,omitempty"`
+	// Cursor for the previous page
+	Prev *string `json:"prev,omitempty"`
+	// Optionally restrict results to this exact user ID
+	TargetUserID *string `json:"target_user_id,omitempty"`
+}
 type ChangeFeedVisibilityRequest struct {
 	// Feed visibility level: public, visible, followers, members, or private
 	Visibility FeedVisibility `json:"visibility"`
@@ -2747,6 +2759,8 @@ type BanRequest struct {
 	DeleteMessages *DeleteMessages `json:"delete_messages,omitempty"`
 	// Whether to delete reactions by the banned user on other users' messages
 	DeleteReactions *bool `json:"delete_reactions,omitempty"`
+	// Feed where the ban applies, in group:id format. Cannot be combined with channel scope, shadow, IP bans or message/reaction deletion.
+	FeedFid *string `json:"feed_fid,omitempty"`
 	// Whether to ban the user's IP address
 	IpBan *bool `json:"ip_ban,omitempty"`
 	// Optional explanation for the ban
@@ -3266,6 +3280,7 @@ type UnbanRequest struct {
 	CreatedBy               *string `json:"-" query:"created_by"`
 	RemoveFutureChannelsBan *bool   `json:"-" query:"remove_future_channels_ban"`
 	ChannelType             *string `json:"-" query:"channel_type"`
+	FeedFid                 *string `json:"-" query:"feed_fid"`
 	// ID of the user performing the unban Deprecated: not used by the unban flow
 	// Deprecated: this field is deprecated.
 	UnbannedByID *string `json:"unbanned_by_id,omitempty"`

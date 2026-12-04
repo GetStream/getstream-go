@@ -450,6 +450,13 @@ func TestFeedsPinActivity(t *testing.T) {
 	_, err = client.Feeds().PinActivity(context.Background(), "", "", "", &getstream.PinActivityRequest{})
 	require.NoError(t, err)
 }
+func TestFeedsQueryFeedBans(t *testing.T) {
+	client, err := getstream.NewClient("key", "secret", getstream.WithHTTPClient(&StubHTTPClient{}))
+	require.NoError(t, err)
+
+	_, err = client.Feeds().QueryFeedBans(context.Background(), "", "", &getstream.QueryFeedBansRequest{})
+	require.NoError(t, err)
+}
 func TestFeedsChangeFeedVisibility(t *testing.T) {
 	client, err := getstream.NewClient("key", "secret", getstream.WithHTTPClient(&StubHTTPClient{}))
 	require.NoError(t, err)

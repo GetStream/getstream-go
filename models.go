@@ -6689,6 +6689,25 @@ func (c FeatureActivationMode) String() string {
 	return string(c)
 }
 
+type FeedBanResponse struct {
+	// Time the ban was first created
+	CreatedAt Timestamp `json:"created_at"`
+	// Feed where the ban applies, in group:id format
+	FeedFid string `json:"feed_fid"`
+	// Explanation for the ban
+	Reason string `json:"reason"`
+	// ID of the banned user
+	TargetUserID string `json:"target_user_id"`
+	// ID of the moderator who issued the ban, when available
+	CreatedByID *string `json:"created_by_id,omitempty"`
+	// Ban expiry time. Absent for permanent bans.
+	Expires *Timestamp `json:"expires,omitempty"`
+	// User response object
+	CreatedBy *UserResponse `json:"created_by,omitempty"`
+	// User response object
+	User *UserResponse `json:"user,omitempty"`
+}
+
 // Emitted when a feed is created.
 type FeedCreatedEvent struct {
 	// Date/time of creation
@@ -6961,6 +6980,7 @@ const (
 	FeedOwnCapabilityAddActivityReaction       FeedOwnCapability = "add-activity-reaction"
 	FeedOwnCapabilityAddComment                FeedOwnCapability = "add-comment"
 	FeedOwnCapabilityAddCommentReaction        FeedOwnCapability = "add-comment-reaction"
+	FeedOwnCapabilityBanFeedMember             FeedOwnCapability = "ban-feed-member"
 	FeedOwnCapabilityCreateFeed                FeedOwnCapability = "create-feed"
 	FeedOwnCapabilityDeleteAnyActivity         FeedOwnCapability = "delete-any-activity"
 	FeedOwnCapabilityDeleteAnyComment          FeedOwnCapability = "delete-any-comment"
@@ -12771,6 +12791,16 @@ type QueryDraftsResponse struct {
 	Drafts []DraftResponse `json:"drafts"`
 	Next   *string         `json:"next,omitempty"`
 	Prev   *string         `json:"prev,omitempty"`
+}
+
+type QueryFeedBansResponse struct {
+	Duration string `json:"duration"`
+	// Feed bans matching the query
+	Bans []FeedBanResponse `json:"bans"`
+	// Cursor for the next page
+	Next *string `json:"next,omitempty"`
+	// Cursor for the previous page
+	Prev *string `json:"prev,omitempty"`
 }
 
 type QueryFeedMembersResponse struct {
