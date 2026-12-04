@@ -122,7 +122,7 @@ func (c *ModerationClient) BulkActionAppeals(ctx context.Context, request *BulkA
 	return res, err
 }
 
-// Ban a user from a channel or the entire app
+// Ban a user from a feed, channel or the entire app
 func (c *ModerationClient) Ban(ctx context.Context, request *BanRequest) (*StreamResponse[ModerationBanResponse], error) {
 	var result ModerationBanResponse
 	res, err := MakeRequest[BanRequest, ModerationBanResponse](c.client, ctx, "POST", "/api/v2/moderation/ban", nil, request, &result, nil)
@@ -505,7 +505,7 @@ func (c *ModerationClient) SubmitModerationFeedback(ctx context.Context, request
 	return res, err
 }
 
-// Unban a user from a channel or globally.
+// Unban a user from a feed, channel or globally.
 func (c *ModerationClient) Unban(ctx context.Context, request *UnbanRequest) (*StreamResponse[UnbanResponse], error) {
 	var result UnbanResponse
 	params := extractQueryParams(request)

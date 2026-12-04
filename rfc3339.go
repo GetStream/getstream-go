@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -19,6 +20,17 @@ func (t Timestamp) MarshalJSON() ([]byte, error) {
 func (t *Timestamp) UnmarshalJSON(data []byte) error {
 	strData := string(data)
 	if strData == "null" {
+		return nil
+	}
+
+	// Webhook payloads carry RFC 3339 strings; API responses carry nanoseconds.
+	if strings.HasPrefix(strData, `"`) {
+		var parsed time.Time
+		if err := json.Unmarshal(data, &parsed); err != nil {
+			return fmt.Errorf("failed to parse timestamp: %w", err)
+		}
+		utcT := parsed.UTC()
+		t.Time = &utcT
 		return nil
 	}
 

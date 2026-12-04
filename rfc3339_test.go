@@ -65,6 +65,16 @@ func TestUnmarshalJSON(t *testing.T) {
 			},
 		},
 		{
+			name: "RFC 3339 string",
+			data: []byte(`"2018-10-05T06:20:00.5+02:00"`),
+			expected: &Timestamp{
+				func() *time.Time {
+					t := time.Date(2018, 10, 5, 4, 20, 0, 500000000, time.UTC)
+					return &t
+				}(),
+			},
+		},
+		{
 			name: "future date",
 			data: []byte("2233023600000000000"),
 			expected: &Timestamp{

@@ -642,6 +642,17 @@ func (c *FeedsClient) PinActivity(ctx context.Context, feedGroupID string, feedI
 	return res, err
 }
 
+// Query the current bans for one feed, newest first. Requires feed moderation permission. Active bans are returned by default.
+func (c *FeedsClient) QueryFeedBans(ctx context.Context, feedGroupID string, feedID string, request *QueryFeedBansRequest) (*StreamResponse[QueryFeedBansResponse], error) {
+	var result QueryFeedBansResponse
+	pathParams := map[string]string{
+		"feed_group_id": feedGroupID,
+		"feed_id":       feedID,
+	}
+	res, err := MakeRequest[QueryFeedBansRequest, QueryFeedBansResponse](c.client, ctx, "POST", "/api/v2/feeds/feed_groups/{feed_group_id}/feeds/{feed_id}/bans/query", nil, request, &result, pathParams)
+	return res, err
+}
+
 // Changes the visibility of an existing feed. Follow reconciliation (rewriting pending follows on loosening, or removing disallowed follows/members on tightening) runs asynchronously in the background; the response returns optimistically with the intended visibility.
 func (c *FeedsClient) ChangeFeedVisibility(ctx context.Context, feedGroupID string, feedID string, request *ChangeFeedVisibilityRequest) (*StreamResponse[ChangeFeedVisibilityResponse], error) {
 	var result ChangeFeedVisibilityResponse
