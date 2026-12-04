@@ -2006,18 +2006,19 @@ type Bound struct {
 }
 
 type BroadcastDailyRollup struct {
-	Broadcasts               int            `json:"broadcasts"`
-	Day                      string         `json:"day"`
-	DeadAirS                 int            `json:"dead_air_s"`
-	HoursWatched             float64        `json:"hours_watched"`
-	IncidentWindows          int            `json:"incident_windows"`
-	MaxPeakConcurrentViewers int            `json:"max_peak_concurrent_viewers"`
-	Note                     string         `json:"note"`
-	SchemaVersion            string         `json:"schema_version"`
-	SourceDrops              int            `json:"source_drops"`
-	UniqueViewersSum         int            `json:"unique_viewers_sum"`
-	TopBroadcasts            []TopBroadcast `json:"top_broadcasts"`
-	PoorViewersByCause       PoorByCause    `json:"poor_viewers_by_cause"`
+	Broadcasts                int            `json:"broadcasts"`
+	Day                       string         `json:"day"`
+	DeadAirS                  int            `json:"dead_air_s"`
+	HoursWatched              float64        `json:"hours_watched"`
+	IncidentWindows           int            `json:"incident_windows"`
+	MaxPeakConcurrentViewers  int            `json:"max_peak_concurrent_viewers"`
+	Note                      string         `json:"note"`
+	SchemaVersion             string         `json:"schema_version"`
+	SourceDrops               int            `json:"source_drops"`
+	UniqueViewersSum          int            `json:"unique_viewers_sum"`
+	TopBroadcasts             []TopBroadcast `json:"top_broadcasts"`
+	PoorViewersByCause        PoorByCause    `json:"poor_viewers_by_cause"`
+	BroadcastsWithScreenshare *int           `json:"broadcasts_with_screenshare,omitempty"`
 }
 
 type BroadcastDigest struct {
@@ -12171,6 +12172,13 @@ type PublishedTrackMetrics struct {
 	Resolution *ResolutionMetricsTimeSeries `json:"resolution,omitempty"`
 }
 
+type PublishedTracks struct {
+	Audio            bool `json:"audio"`
+	Screenshare      bool `json:"screenshare"`
+	ScreenshareAudio bool `json:"screenshare_audio"`
+	Video            bool `json:"video"`
+}
+
 type PublisherAllMetrics struct {
 	Audio *PublisherAudioMetrics   `json:"audio,omitempty"`
 	RttMs *ActiveCallsLatencyStats `json:"rtt_ms,omitempty"`
@@ -12194,6 +12202,7 @@ type PublisherSession struct {
 	SendQualityScore *float64         `json:"send_quality_score,omitempty"`
 	Tool             *string          `json:"tool,omitempty"`
 	Encoding         *EncodingProfile `json:"encoding,omitempty"`
+	PublishedTracks  *PublishedTracks `json:"published_tracks,omitempty"`
 }
 
 type PublisherStatsResponse struct {
@@ -15267,6 +15276,7 @@ type SourceHealth struct {
 	DeadAirS          int                  `json:"dead_air_s"`
 	Interruptions     []SourceInterruption `json:"interruptions"`
 	PublisherSessions []PublisherSession   `json:"publisher_sessions"`
+	ScreenshareUsed   *bool                `json:"screenshare_used,omitempty"`
 }
 
 type SourceInterruption struct {
