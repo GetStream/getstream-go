@@ -470,6 +470,10 @@ func extractQueryParams(v any) url.Values {
 		if value.Kind() == reflect.Ptr && value.IsNil() {
 			continue
 		}
+		// An empty list sends "key=", which the server reads as a value.
+		if (value.Kind() == reflect.Slice || value.Kind() == reflect.Map) && value.Len() == 0 {
+			continue
+		}
 		values.Set(k, EncodeValueToQueryParam(v))
 	}
 	return values

@@ -94,6 +94,15 @@ func TestExtractQueryParams(t *testing.T) {
 		}
 	})
 
+	t.Run("Skip empty list query params", func(t *testing.T) {
+		result := extractQueryParams(&GetRepliesRequest{Limit: PtrTo(5), Sort: []SortParamRequest{}})
+
+		expected := url.Values{"limit": []string{"5"}}
+		if !reflect.DeepEqual(result, expected) {
+			t.Errorf("extractQueryParams() = %v, want %v", result, expected)
+		}
+	})
+
 	t.Run("Extract query params from nil request", func(t *testing.T) {
 		result := extractQueryParams(nil)
 

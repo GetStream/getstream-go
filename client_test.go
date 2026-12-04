@@ -1074,3 +1074,12 @@ func TestHardDeleteCall(t *testing.T) {
 		assert.Contains(t, err.Error(), "Can't find call with id")
 	})
 }
+
+func TestClientVerifyWebhook(t *testing.T) {
+	client, err := NewClient("apiKey", "apiSecret")
+	require.NoError(t, err)
+	body := []byte(`{"type":"message.new"}`)
+
+	assert.True(t, client.VerifyWebhook(body, []byte(computeSignature(body, "apiSecret"))))
+	assert.False(t, client.VerifyWebhook(body, []byte(computeSignature(body, "otherSecret"))))
+}
