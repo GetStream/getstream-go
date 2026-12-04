@@ -94,12 +94,12 @@ jobs:
           echo "::error::$new brings approved breaking changes (${added//$'\n'/, }). Add '!' to the PR title to release a major, or label the PR sdk-not-breaking and name each ticket in the PR body if none of them breaks this SDK. $hold"
           exit 1
       # A hand-written change never moves .spec-version, so the public API itself is compared too: apidiff over every package, and json tags, which apidiff does not compare.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: ${{ !cancelled() }}
         with:
           fetch-depth: 2
           persist-credentials: false
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         if: ${{ !cancelled() }}
         with:
           go-version: stable
