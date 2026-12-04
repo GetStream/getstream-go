@@ -21,6 +21,31 @@
     <a href="https://github.com/GetStream/getstream-go/issues">Request Feature</a>
 </p>
 
+## Current version
+
+**v8** is the current major version, imported as `github.com/GetStream/getstream-go/v8`. The latest release is on the [releases page](https://github.com/GetStream/getstream-go/releases). Docs: [Chat](https://getstream.io/chat/docs/go-golang/), [Video](https://getstream.io/video/docs/api/), [Feeds](https://getstream.io/activity-feeds/docs/go-golang/) and [Moderation](https://getstream.io/moderation/docs/go-golang/).
+
+## Build with AI coding agents
+
+Stream's [agent skills](https://getstream.io/agent-skills/docs/installation/) give AI coding agents such as Claude Code, Cursor and Codex current knowledge of Stream's SDKs and docs. Install the Stream CLI and the skills:
+
+```bash
+curl -fsSL https://getstream.io/cli.sh | bash
+getstream init
+```
+
+Then ask the `/stream` skill, for example:
+
+```
+/stream how do I create a user token with the Go SDK?
+```
+
+To let your agent look up Stream API endpoints and query your Stream apps, add [Stream's MCP server](https://getstream.io/cli/docs/mcp/). In Claude Code:
+
+```bash
+claude mcp add --transport http stream https://mcp.getstream.io/mcp
+```
+
 ## Migrating from stream-chat-go?
 
 If you are currently using [`stream-chat-go`](https://github.com/GetStream/stream-chat-go), we have a detailed migration guide with side-by-side code examples for common Chat use cases. See the [Migration Guide](docs/migration-from-stream-chat-go/README.md).
