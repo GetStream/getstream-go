@@ -1,7 +1,6 @@
 package getstream
 
 import (
-	"bytes"
 	"crypto"
 	"crypto/hmac"
 	"encoding/hex"
@@ -371,5 +370,5 @@ func (c *Client) VerifyWebhook(body, signature []byte) (valid bool) {
 	_, _ = mac.Write(body)
 
 	expectedMAC := hex.EncodeToString(mac.Sum(nil))
-	return bytes.Equal(signature, []byte(expectedMAC))
+	return hmac.Equal(signature, []byte(expectedMAC))
 }
