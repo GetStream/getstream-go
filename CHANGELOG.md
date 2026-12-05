@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. Releases are automated by [release-please](https://github.com/googleapis/release-please); see [Conventional Commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [8.6.0](https://github.com/GetStream/getstream-go/compare/v8.5.0...v8.6.0) (2026-12-05)
+
+
+### Features
+
+* add received_resolution to BroadcastDailyRollup ([10d4a0e](https://github.com/GetStream/getstream-go/commit/10d4a0e4cb91adb963a966cc9eed2827e07b34aa))
+* add received_resolution to BroadcastDigest ([10d4a0e](https://github.com/GetStream/getstream-go/commit/10d4a0e4cb91adb963a966cc9eed2827e07b34aa))
+
 ## [8.5.0](https://github.com/GetStream/getstream-go/compare/v8.4.0...v8.5.0) (2026-12-04)
 
 
