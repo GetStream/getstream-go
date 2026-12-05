@@ -4,11 +4,13 @@ import (
 	"crypto"
 	"crypto/hmac"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
 	"net/http"
 	"os"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -293,10 +295,55 @@ func newClient(apiKey, apiSecret string, options ...ClientOption) (*Client, erro
 
 // Claims contains optional parameters for token creation.
 type Claims struct {
-	Role         string                 // Role assigned to the user
-	ChannelCIDs  []string               // Channel IDs the user has access to
-	CallCIDs     []string               // Call IDs the user has access to
-	CustomClaims map[string]interface{} // Additional custom claims
+	Role        string   // Role assigned to the user
+	ChannelCIDs []string // Channel IDs the user has access to
+	CallCIDs    []string // Call IDs the user has access to
+	// CustomClaims are additional claims added to the token. They cannot
+	// override the user ID. Role, ChannelCIDs, CallCIDs and WithExpiration take
+	// precedence over custom claims of the same name.
+	CustomClaims map[string]interface{}
+}
+
+// userTokenClaims are the claims of a user token. They marshal with the custom
+// claims first, then iat and exp, and user_id last.
+type userTokenClaims struct {
+	jwt.MapClaims
+}
+
+func (c userTokenClaims) MarshalJSON() ([]byte, error) {
+	keys := make([]string, 0, len(c.MapClaims))
+	for key := range c.MapClaims {
+		if key != "iat" && key != "exp" && key != "user_id" {
+			keys = append(keys, key)
+		}
+	}
+	sort.Strings(keys)
+	for _, key := range []string{"iat", "exp", "user_id"} {
+		if _, ok := c.MapClaims[key]; ok {
+			keys = append(keys, key)
+		}
+	}
+
+	var buf bytes.Buffer
+	buf.WriteByte('{')
+	for i, key := range keys {
+		if i > 0 {
+			buf.WriteByte(',')
+		}
+		name, err := json.Marshal(key)
+		if err != nil {
+			return nil, err
+		}
+		value, err := json.Marshal(c.MapClaims[key])
+		if err != nil {
+			return nil, err
+		}
+		buf.Write(name)
+		buf.WriteByte(':')
+		buf.Write(value)
+	}
+	buf.WriteByte('}')
+	return buf.Bytes(), nil
 }
 
 func (c *Client) createToken(userID string, claims *Claims, expiration *time.Duration) (string, error) {
@@ -305,14 +352,7 @@ func (c *Client) createToken(userID string, claims *Claims, expiration *time.Dur
 	}
 
 	now := time.Now().Unix()
-	jwtClaims := jwt.MapClaims{
-		"user_id": userID,
-		"iat":     now,
-	}
-
-	if expiration != nil && *expiration > 0 {
-		jwtClaims["exp"] = now + int64(expiration.Seconds())
-	}
+	jwtClaims := jwt.MapClaims{}
 
 	if claims != nil {
 		for key, value := range claims.CustomClaims {
@@ -332,7 +372,16 @@ func (c *Client) createToken(userID string, claims *Claims, expiration *time.Dur
 		}
 	}
 
-	return c.createTokenWithClaims(jwtClaims)
+	if _, ok := jwtClaims["iat"]; !ok {
+		jwtClaims["iat"] = now
+	}
+	if expiration != nil && *expiration > 0 {
+		jwtClaims["exp"] = now + int64(expiration.Seconds())
+	}
+	jwtClaims["user_id"] = userID
+
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, userTokenClaims{jwtClaims})
+	return token.SignedString(c.apiSecret)
 }
 
 func (c *Client) createCallToken(userID string, claims *Claims, expiration *time.Duration) (string, error) {
