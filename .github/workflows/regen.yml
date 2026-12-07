@@ -40,7 +40,7 @@ jobs:
       statuses: read
     steps:
       - id: app
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: Iv23lioh9qYGjBIp9nsK
           private-key: ${{ secrets.SDK_BOT_PRIVATE_KEY }}
@@ -48,18 +48,18 @@ jobs:
           permission-pull-requests: write
       # Read-only, for the generator on the chat release and the protocol release list.
       - id: read
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: Iv23lioh9qYGjBIp9nsK
           private-key: ${{ secrets.SDK_BOT_PRIVATE_KEY }}
           repositories: chat,protocol
           permission-contents: read
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The branch tip, not the commit of the event: a run queued behind another one must see the regen that one merged.
           ref: ${{ github.ref }}
           token: ${{ steps.app.outputs.token }}
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
           go-version: stable
       - name: Regenerate and open the PR
