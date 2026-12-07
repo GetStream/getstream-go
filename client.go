@@ -1,6 +1,7 @@
 package getstream
 
 import (
+	"bytes"
 	"crypto"
 	"crypto/hmac"
 	"encoding/hex"
