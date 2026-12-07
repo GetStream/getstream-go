@@ -2006,32 +2006,34 @@ type Bound struct {
 }
 
 type BroadcastDailyRollup struct {
-	Broadcasts                int            `json:"broadcasts"`
-	Day                       string         `json:"day"`
-	DeadAirS                  int            `json:"dead_air_s"`
-	HoursWatched              float64        `json:"hours_watched"`
-	IncidentWindows           int            `json:"incident_windows"`
-	MaxPeakConcurrentViewers  int            `json:"max_peak_concurrent_viewers"`
-	Note                      string         `json:"note"`
-	SchemaVersion             string         `json:"schema_version"`
-	SourceDrops               int            `json:"source_drops"`
-	UniqueViewersSum          int            `json:"unique_viewers_sum"`
-	TopBroadcasts             []TopBroadcast `json:"top_broadcasts"`
-	PoorViewersByCause        PoorByCause    `json:"poor_viewers_by_cause"`
-	BroadcastsWithScreenshare *int           `json:"broadcasts_with_screenshare,omitempty"`
+	Broadcasts                int                       `json:"broadcasts"`
+	Day                       string                    `json:"day"`
+	DeadAirS                  int                       `json:"dead_air_s"`
+	HoursWatched              float64                   `json:"hours_watched"`
+	IncidentWindows           int                       `json:"incident_windows"`
+	MaxPeakConcurrentViewers  int                       `json:"max_peak_concurrent_viewers"`
+	Note                      string                    `json:"note"`
+	SchemaVersion             string                    `json:"schema_version"`
+	SourceDrops               int                       `json:"source_drops"`
+	UniqueViewersSum          int                       `json:"unique_viewers_sum"`
+	TopBroadcasts             []TopBroadcast            `json:"top_broadcasts"`
+	PoorViewersByCause        PoorByCause               `json:"poor_viewers_by_cause"`
+	BroadcastsWithScreenshare *int                      `json:"broadcasts_with_screenshare,omitempty"`
+	ReceivedResolution        *RollupReceivedResolution `json:"received_resolution,omitempty"`
 }
 
 type BroadcastDigest struct {
-	SchemaVersion string         `json:"schema_version"`
-	Audience      Audience       `json:"audience"`
-	Broadcast     BroadcastInfo  `json:"broadcast"`
-	Coverage      Coverage       `json:"coverage"`
-	Joins         Joins          `json:"joins"`
-	PoorTail      PoorTail       `json:"poor_tail"`
-	Quality       Quality        `json:"quality"`
-	Segments      Segments       `json:"segments"`
-	Source        SourceHealth   `json:"source"`
-	Viewers       ViewerBehavior `json:"viewers"`
+	SchemaVersion      string              `json:"schema_version"`
+	Audience           Audience            `json:"audience"`
+	Broadcast          BroadcastInfo       `json:"broadcast"`
+	Coverage           Coverage            `json:"coverage"`
+	Joins              Joins               `json:"joins"`
+	PoorTail           PoorTail            `json:"poor_tail"`
+	Quality            Quality             `json:"quality"`
+	Segments           Segments            `json:"segments"`
+	Source             SourceHealth        `json:"source"`
+	Viewers            ViewerBehavior      `json:"viewers"`
+	ReceivedResolution *ReceivedResolution `json:"received_resolution,omitempty"`
 }
 
 type BroadcastInfo struct {
@@ -3182,7 +3184,7 @@ type CallStatsReportReadyEvent struct {
 	// Call session ID
 	SessionID string                     `json:"session_id"`
 	Counts    CallStatsParticipantCounts `json:"counts"`
-	// The type of event, "call.report_ready" in this case
+	// The type of event, "call.stats_report_ready" in this case
 	Type string `json:"type"`
 	// Whether participants_overview is truncated by the server-side limit
 	IsTrimmed *bool `json:"is_trimmed,omitempty"`
@@ -13579,6 +13581,22 @@ type ReadStateResponse struct {
 	SoftUnread             *bool        `json:"soft_unread,omitempty"`
 }
 
+type ReceivedResolution struct {
+	Note                   string                     `json:"note"`
+	Coverage               ReceivedResolutionCoverage `json:"coverage"`
+	PublisherSecondsByTier map[string]int             `json:"publisher_seconds_by_tier,omitempty"`
+	ViewerBytesByTier      map[string]int             `json:"viewer_bytes_by_tier,omitempty"`
+	ViewerSecondsByTier    map[string]int             `json:"viewer_seconds_by_tier,omitempty"`
+	ViewersByMaxTier       map[string]int             `json:"viewers_by_max_tier,omitempty"`
+}
+
+type ReceivedResolutionCoverage struct {
+	Sfus              int     `json:"sfus"`
+	UsageReportsFound bool    `json:"usage_reports_found"`
+	UserSessions      int     `json:"user_sessions"`
+	AbsentReason      *string `json:"absent_reason,omitempty"`
+}
+
 type RecordSettings struct {
 	Mode      string          `json:"mode"`
 	AudioOnly *bool           `json:"audio_only,omitempty"`
@@ -14121,6 +14139,13 @@ type Role struct {
 	UpdatedAt Timestamp `json:"updated_at"`
 	// List of scopes where this role is currently present. `.app` means that role is present in app-level grants
 	Scopes []string `json:"scopes"`
+}
+
+type RollupReceivedResolution struct {
+	BroadcastsTotal     int            `json:"broadcasts_total"`
+	BroadcastsWithUsage int            `json:"broadcasts_with_usage"`
+	Note                string         `json:"note"`
+	ViewerSecondsByTier map[string]int `json:"viewer_seconds_by_tier,omitempty"`
 }
 
 type RuleBuilderAction struct {
