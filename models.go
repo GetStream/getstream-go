@@ -1142,18 +1142,20 @@ type AppResponseFields struct {
 	DisableAuthChecks                   bool   `json:"disable_auth_checks"`
 	DisablePermissionsChecks            bool   `json:"disable_permissions_checks"`
 	// Whether outbound webhook payloads (HTTP, SQS, SNS and Pub/Sub) are gzip-compressed.
-	EnableHookPayloadCompression          bool   `json:"enable_hook_payload_compression"`
-	EnforceUniqueUsernames                string `json:"enforce_unique_usernames"`
-	FeedAuditLogsEnabled                  bool   `json:"feed_audit_logs_enabled"`
-	GuestUserCreationDisabled             bool   `json:"guest_user_creation_disabled"`
-	ID                                    int    `json:"id"`
-	ImageModerationEnabled                bool   `json:"image_moderation_enabled"`
-	MaxAggregatedActivitiesLength         int    `json:"max_aggregated_activities_length"`
-	MemberCustomOnMentionedUsersEnabled   bool   `json:"member_custom_on_mentioned_users_enabled"`
-	MemberCustomOnMessagesEnabled         bool   `json:"member_custom_on_messages_enabled"`
-	MemberCustomOnTypingEventsEnabled     bool   `json:"member_custom_on_typing_events_enabled"`
-	ModerationAudioCallModerationEnabled  bool   `json:"moderation_audio_call_moderation_enabled"`
-	ModerationEnabled                     bool   `json:"moderation_enabled"`
+	EnableHookPayloadCompression         bool   `json:"enable_hook_payload_compression"`
+	EnforceUniqueUsernames               string `json:"enforce_unique_usernames"`
+	FeedAuditLogsEnabled                 bool   `json:"feed_audit_logs_enabled"`
+	GuestUserCreationDisabled            bool   `json:"guest_user_creation_disabled"`
+	ID                                   int    `json:"id"`
+	ImageModerationEnabled               bool   `json:"image_moderation_enabled"`
+	MaxAggregatedActivitiesLength        int    `json:"max_aggregated_activities_length"`
+	MemberCustomOnMentionedUsersEnabled  bool   `json:"member_custom_on_mentioned_users_enabled"`
+	MemberCustomOnMessagesEnabled        bool   `json:"member_custom_on_messages_enabled"`
+	MemberCustomOnTypingEventsEnabled    bool   `json:"member_custom_on_typing_events_enabled"`
+	ModerationAudioCallModerationEnabled bool   `json:"moderation_audio_call_moderation_enabled"`
+	ModerationEnabled                    bool   `json:"moderation_enabled"`
+	// The app's stored keyframe video moderation setting. Deprecated: no longer affects video moderation; keyframe runs wherever the shard has a keyframe worker, AWS Rekognition elsewhere
+	// Deprecated: this field is deprecated.
 	ModerationKeyframeVideoEnabled        bool   `json:"moderation_keyframe_video_enabled"`
 	ModerationLlmConfigurabilityEnabled   bool   `json:"moderation_llm_configurability_enabled"`
 	ModerationMultitenantBlocklistEnabled bool   `json:"moderation_multitenant_blocklist_enabled"`
