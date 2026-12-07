@@ -3,6 +3,7 @@ package getstream_test
 import (
 	"context"
 	"errors"
+	"os"
 	"testing"
 
 	"github.com/GetStream/getstream-go/v8"
@@ -13,8 +14,9 @@ import (
 
 // TestFeedBansIntegration exercises the feed-specific ban surface end to end:
 // a feed-scoped moderation ban, QueryFeedBans, that the banned user cannot
-// post an activity or comment on that feed (while still writing to another
-// feed), and that unban restores writes.
+// post an activity, comment, reaction or pin on that feed (while still
+// writing to another feed and still reading the banned feed), and that unban
+// restores writes.
 // Needs STREAM_API_KEY / STREAM_API_SECRET via NewClientFromEnvVars.
 func TestFeedBansIntegration(t *testing.T) {
 	t.Parallel()
@@ -59,7 +61,7 @@ func TestFeedBansIntegration(t *testing.T) {
 	})
 	require.NoError(t, err, "failed to create other feed")
 
-	// Activity the banned user will try to comment on. Posted by the
+	// Activity the banned user will try to comment/react/pin. Posted by the
 	// moderator so it exists independently of the target's write ban.
 	activityResp, err := feedsClient.AddActivity(ctx, &getstream.AddActivityRequest{
 		Type:   "post",
@@ -100,6 +102,10 @@ func TestFeedBansIntegration(t *testing.T) {
 		assert.Equal(t, targetID, ban.TargetUserID)
 		assert.Equal(t, feedFID, ban.FeedFid)
 		assert.Equal(t, reason, ban.Reason)
+		assert.Nil(t, ban.Expires, "a ban without timeout is permanent")
+		if ban.CreatedByID != nil {
+			assert.Equal(t, moderatorID, *ban.CreatedByID)
+		}
 	})
 
 	t.Run("QueryFeedBansFilterByTarget", func(t *testing.T) {
@@ -113,11 +119,47 @@ func TestFeedBansIntegration(t *testing.T) {
 		}
 	})
 
+	t.Run("QueryFeedBansFilterUnknownUserEmpty", func(t *testing.T) {
+		resp, err := feedsClient.QueryFeedBans(ctx, userFeedType, feedID, &getstream.QueryFeedBansRequest{
+			TargetUserID: getstream.PtrTo("nobody-" + uuid.New().String()),
+		})
+		require.NoError(t, err)
+		assert.Empty(t, resp.Data.Bans)
+	})
+
+	t.Run("QueryOnOtherFeedDoesNotListThisBan", func(t *testing.T) {
+		resp, err := feedsClient.QueryFeedBans(ctx, userFeedType, otherFeedID, &getstream.QueryFeedBansRequest{
+			TargetUserID: getstream.PtrTo(targetID),
+		})
+		require.NoError(t, err)
+		assert.Nil(t, findFeedBan(resp.Data.Bans, targetID))
+	})
+
 	t.Run("BannedUserCannotAddActivity", func(t *testing.T) {
 		_, err := feedsClient.AddActivity(ctx, &getstream.AddActivityRequest{
 			Type:   "post",
 			Feeds:  []string{feedFID},
 			Text:   getstream.PtrTo("should be rejected"),
+			UserID: &targetID,
+		})
+		requireFeedWriteBanned(t, err)
+	})
+
+	t.Run("BannedUserCannotAddActivityViaUserToken", func(t *testing.T) {
+		userClient := mustUserClient(t, client, targetID)
+		_, err := userClient.Feeds().AddActivity(ctx, &getstream.AddActivityRequest{
+			Type:  "post",
+			Feeds: []string{feedFID},
+			Text:  getstream.PtrTo("should be rejected as the user"),
+		})
+		requireFeedWriteBanned(t, err)
+	})
+
+	t.Run("BannedUserCannotAddToBannedAndOtherFeedTogether", func(t *testing.T) {
+		_, err := feedsClient.AddActivity(ctx, &getstream.AddActivityRequest{
+			Type:   "post",
+			Feeds:  []string{feedFID, otherFeedFID},
+			Text:   getstream.PtrTo("mixed feeds"),
 			UserID: &targetID,
 		})
 		requireFeedWriteBanned(t, err)
@@ -133,6 +175,40 @@ func TestFeedBansIntegration(t *testing.T) {
 		requireFeedWriteBanned(t, err)
 	})
 
+	t.Run("BannedUserCannotAddReaction", func(t *testing.T) {
+		_, err := feedsClient.AddActivityReaction(ctx, commentActivityID, &getstream.AddActivityReactionRequest{
+			Type:   "like",
+			UserID: &targetID,
+		})
+		requireFeedWriteBanned(t, err)
+	})
+
+	t.Run("BannedUserCannotPin", func(t *testing.T) {
+		_, err := feedsClient.PinActivity(ctx, userFeedType, feedID, commentActivityID, &getstream.PinActivityRequest{
+			UserID: &targetID,
+		})
+		requireFeedWriteBanned(t, err)
+	})
+
+	t.Run("BannedUserCanStillReadFeed", func(t *testing.T) {
+		resp, err := feedsClient.GetOrCreateFeed(ctx, userFeedType, feedID, &getstream.GetOrCreateFeedRequest{
+			UserID: &targetID,
+		})
+		require.NoError(t, err, "a feed write-ban must not block reads")
+		require.NotNil(t, resp.Data.Feed)
+	})
+
+	t.Run("ModeratorCanStillWriteBannedFeed", func(t *testing.T) {
+		resp, err := feedsClient.AddActivity(ctx, &getstream.AddActivityRequest{
+			Type:   "post",
+			Feeds:  []string{feedFID},
+			Text:   getstream.PtrTo("moderator still allowed"),
+			UserID: &moderatorID,
+		})
+		require.NoError(t, err)
+		require.NotEmpty(t, resp.Data.Activity.ID)
+	})
+
 	t.Run("BanIsFeedScoped", func(t *testing.T) {
 		resp, err := feedsClient.AddActivity(ctx, &getstream.AddActivityRequest{
 			Type:   "post",
@@ -142,6 +218,24 @@ func TestFeedBansIntegration(t *testing.T) {
 		})
 		require.NoError(t, err, "a feed ban must not block writes to a different feed")
 		require.NotEmpty(t, resp.Data.Activity.ID)
+	})
+
+	t.Run("UnbanWithoutFeedFidDoesNotLiftFeedBan", func(t *testing.T) {
+		_, err := moderation.Unban(ctx, &getstream.UnbanRequest{
+			TargetUserID: targetID,
+		})
+		// App-wide unban must not clear a feed-scoped ban.
+		if err != nil {
+			t.Logf("unban without feed_fid returned error (ok if API requires a scope): %v", err)
+		}
+
+		_, err = feedsClient.AddActivity(ctx, &getstream.AddActivityRequest{
+			Type:   "post",
+			Feeds:  []string{feedFID},
+			Text:   getstream.PtrTo("still banned after unscoped unban"),
+			UserID: &targetID,
+		})
+		requireFeedWriteBanned(t, err)
 	})
 
 	t.Run("UnbanRemovesTheBan", func(t *testing.T) {
@@ -179,12 +273,222 @@ func TestFeedBansIntegration(t *testing.T) {
 	})
 }
 
+func TestFeedBansPermissionsAndValidation(t *testing.T) {
+	t.Parallel()
+	if testing.Short() {
+		t.Skip("Skipping integration tests in short mode")
+	}
+
+	ctx := context.Background()
+	client, err := getstream.NewClientFromEnvVars()
+	require.NoError(t, err)
+
+	feeds := client.Feeds()
+	moderation := client.Moderation()
+
+	adminID := "feed-ban-admin-" + uuid.New().String()
+	userID := "feed-ban-user-" + uuid.New().String()
+	targetID := "feed-ban-victim-" + uuid.New().String()
+	feedID := targetID
+	feedFID := userFeedType + ":" + feedID
+
+	_, err = client.UpdateUsers(ctx, &getstream.UpdateUsersRequest{
+		Users: map[string]getstream.UserRequest{
+			adminID:  {ID: adminID, Name: getstream.PtrTo("Admin"), Role: getstream.PtrTo("admin")},
+			userID:   {ID: userID, Name: getstream.PtrTo("Regular"), Role: getstream.PtrTo("user")},
+			targetID: {ID: targetID, Name: getstream.PtrTo("Target"), Role: getstream.PtrTo("user")},
+		},
+	})
+	require.NoError(t, err)
+
+	_, err = feeds.GetOrCreateFeed(ctx, userFeedType, feedID, &getstream.GetOrCreateFeedRequest{UserID: &targetID})
+	require.NoError(t, err)
+
+	defer func() {
+		_, _ = moderation.Unban(ctx, &getstream.UnbanRequest{TargetUserID: targetID, FeedFid: getstream.PtrTo(feedFID)})
+	}()
+
+	t.Run("RegularUserTokenCannotBan", func(t *testing.T) {
+		userClient := mustUserClient(t, client, userID)
+		_, err := userClient.Moderation().Ban(ctx, &getstream.BanRequest{
+			TargetUserID: targetID,
+			FeedFid:      getstream.PtrTo(feedFID),
+			Reason:       getstream.PtrTo("should fail"),
+		})
+		requireDenied(t, err)
+	})
+
+	t.Run("RegularUserTokenCannotQueryFeedBans", func(t *testing.T) {
+		userClient := mustUserClient(t, client, userID)
+		_, err := userClient.Feeds().QueryFeedBans(ctx, userFeedType, feedID, &getstream.QueryFeedBansRequest{})
+		requireDenied(t, err)
+	})
+
+	t.Run("TargetUserTokenCannotQueryOwnFeedBans", func(t *testing.T) {
+		userClient := mustUserClient(t, client, targetID)
+		_, err := userClient.Feeds().QueryFeedBans(ctx, userFeedType, feedID, &getstream.QueryFeedBansRequest{})
+		requireDenied(t, err)
+	})
+
+	t.Run("RegularUserTokenCannotUnban", func(t *testing.T) {
+		userClient := mustUserClient(t, client, userID)
+		_, err := userClient.Moderation().Unban(ctx, &getstream.UnbanRequest{
+			TargetUserID: targetID,
+			FeedFid:      getstream.PtrTo(feedFID),
+		})
+		requireDenied(t, err)
+	})
+
+	t.Run("AdminUserTokenCanBanAndQuery", func(t *testing.T) {
+		adminClient := mustUserClient(t, client, adminID)
+		_, err := adminClient.Moderation().Ban(ctx, &getstream.BanRequest{
+			TargetUserID: targetID,
+			FeedFid:      getstream.PtrTo(feedFID),
+			Reason:       getstream.PtrTo("admin user-token ban"),
+		})
+		require.NoError(t, err, "admin role with a user token should be allowed to ban")
+
+		resp, err := adminClient.Feeds().QueryFeedBans(ctx, userFeedType, feedID, &getstream.QueryFeedBansRequest{
+			TargetUserID: getstream.PtrTo(targetID),
+		})
+		require.NoError(t, err)
+		require.NotNil(t, findFeedBan(resp.Data.Bans, targetID))
+
+		_, err = adminClient.Moderation().Unban(ctx, &getstream.UnbanRequest{
+			TargetUserID: targetID,
+			FeedFid:      getstream.PtrTo(feedFID),
+		})
+		require.NoError(t, err)
+	})
+
+	t.Run("BanRejectsFeedFidPlusChannelCid", func(t *testing.T) {
+		_, err := moderation.Ban(ctx, &getstream.BanRequest{
+			TargetUserID: targetID,
+			FeedFid:      getstream.PtrTo(feedFID),
+			ChannelCid:   getstream.PtrTo("messaging:general"),
+			BannedByID:   getstream.PtrTo(adminID),
+		})
+		require.Error(t, err)
+		requireStreamStatus(t, err, 400)
+	})
+
+	t.Run("BanRejectsFeedFidPlusShadow", func(t *testing.T) {
+		_, err := moderation.Ban(ctx, &getstream.BanRequest{
+			TargetUserID: targetID,
+			FeedFid:      getstream.PtrTo(feedFID),
+			Shadow:       getstream.PtrTo(true),
+			BannedByID:   getstream.PtrTo(adminID),
+		})
+		require.Error(t, err)
+		requireStreamStatus(t, err, 400)
+	})
+
+	t.Run("BanRejectsFeedFidPlusIpBan", func(t *testing.T) {
+		_, err := moderation.Ban(ctx, &getstream.BanRequest{
+			TargetUserID: targetID,
+			FeedFid:      getstream.PtrTo(feedFID),
+			IpBan:        getstream.PtrTo(true),
+			BannedByID:   getstream.PtrTo(adminID),
+		})
+		require.Error(t, err)
+		requireStreamStatus(t, err, 400)
+	})
+
+	t.Run("BanRejectsInvalidFeedFid", func(t *testing.T) {
+		_, err := moderation.Ban(ctx, &getstream.BanRequest{
+			TargetUserID: targetID,
+			FeedFid:      getstream.PtrTo("not-a-fid"),
+			BannedByID:   getstream.PtrTo(adminID),
+		})
+		require.Error(t, err)
+		requireStreamStatus(t, err, 400)
+	})
+
+	t.Run("TimeoutBanSetsExpires", func(t *testing.T) {
+		_, err := moderation.Ban(ctx, &getstream.BanRequest{
+			TargetUserID: targetID,
+			FeedFid:      getstream.PtrTo(feedFID),
+			BannedByID:   getstream.PtrTo(adminID),
+			Timeout:      getstream.PtrTo(60),
+			Reason:       getstream.PtrTo("timed"),
+		})
+		require.NoError(t, err)
+
+		resp, err := feeds.QueryFeedBans(ctx, userFeedType, feedID, &getstream.QueryFeedBansRequest{
+			TargetUserID: getstream.PtrTo(targetID),
+		})
+		require.NoError(t, err)
+		ban := findFeedBan(resp.Data.Bans, targetID)
+		require.NotNil(t, ban)
+		require.NotNil(t, ban.Expires, "timeout ban must have expires")
+
+		_, err = moderation.Unban(ctx, &getstream.UnbanRequest{
+			TargetUserID: targetID,
+			FeedFid:      getstream.PtrTo(feedFID),
+		})
+		require.NoError(t, err)
+	})
+
+	t.Run("DoubleBanIsIdempotentOrSucceeds", func(t *testing.T) {
+		req := &getstream.BanRequest{
+			TargetUserID: targetID,
+			FeedFid:      getstream.PtrTo(feedFID),
+			BannedByID:   getstream.PtrTo(adminID),
+			Reason:       getstream.PtrTo("once"),
+		}
+		_, err := moderation.Ban(ctx, req)
+		require.NoError(t, err)
+		_, err = moderation.Ban(ctx, req)
+		require.NoError(t, err, "banning an already feed-banned user should not 500")
+
+		_, err = moderation.Unban(ctx, &getstream.UnbanRequest{
+			TargetUserID: targetID,
+			FeedFid:      getstream.PtrTo(feedFID),
+		})
+		require.NoError(t, err)
+	})
+}
+
+func mustUserClient(t *testing.T, server *getstream.Stream, userID string) *getstream.Stream {
+	t.Helper()
+	token, err := server.CreateToken(userID)
+	require.NoError(t, err)
+	client, err := getstream.NewClient(
+		os.Getenv(getstream.EnvStreamApiKey),
+		os.Getenv(getstream.EnvStreamApiSecret),
+		getstream.WithAuthToken(token),
+	)
+	require.NoError(t, err)
+	return client
+}
+
 func requireFeedWriteBanned(t *testing.T, err error) {
 	t.Helper()
 	require.Error(t, err)
 	var se *getstream.StreamError
 	require.True(t, errors.As(err, &se), "expected StreamError, got %T: %v", err, err)
 	assert.Contains(t, se.Message, "banned from writing to this feed")
+	if se.StatusCode != 0 {
+		assert.Equal(t, 403, se.StatusCode)
+	}
+}
+
+func requireDenied(t *testing.T, err error) {
+	t.Helper()
+	require.Error(t, err, "expected a permission error")
+	var se *getstream.StreamError
+	if errors.As(err, &se) && se.StatusCode != 0 {
+		assert.True(t, se.StatusCode == 403 || se.StatusCode == 401, "got status %d: %s", se.StatusCode, se.Message)
+	}
+}
+
+func requireStreamStatus(t *testing.T, err error, status int) {
+	t.Helper()
+	var se *getstream.StreamError
+	require.True(t, errors.As(err, &se), "expected StreamError, got %T: %v", err, err)
+	if se.StatusCode != 0 {
+		assert.Equal(t, status, se.StatusCode, se.Message)
+	}
 }
 
 // findFeedBan returns the ban for the given target user id, or nil.
