@@ -3148,6 +3148,7 @@ type CallStatsParticipantCounts struct {
 	AverageLatencyMs         *int     `json:"average_latency_ms,omitempty"`
 	AvgUserRating            *float64 `json:"avg_user_rating,omitempty"`
 	CallEventCount           *int     `json:"call_event_count,omitempty"`
+	CqGrade                  *string  `json:"cq_grade,omitempty"`
 	CqScore                  *int     `json:"cq_score,omitempty"`
 	MaxFreezesDurationMs     *int     `json:"max_freezes_duration_ms,omitempty"`
 	MinUserRating            *int     `json:"min_user_rating,omitempty"`
@@ -3160,6 +3161,7 @@ type CallStatsParticipantSession struct {
 	PublishedTracks         PublishedTrackFlags `json:"published_tracks"`
 	Browser                 *string             `json:"browser,omitempty"`
 	BrowserVersion          *string             `json:"browser_version,omitempty"`
+	CqGrade                 *string             `json:"cq_grade,omitempty"`
 	CqScore                 *int                `json:"cq_score,omitempty"`
 	CurrentIp               *string             `json:"current_ip,omitempty"`
 	CurrentSfu              *string             `json:"current_sfu,omitempty"`
@@ -3206,6 +3208,7 @@ type CallStatsReportSummaryResponse struct {
 	FirstStatsTime      Timestamp  `json:"first_stats_time"`
 	CreatedAt           *Timestamp `json:"created_at,omitempty"`
 	MinUserRating       *int       `json:"min_user_rating,omitempty"`
+	QualityGrade        *string    `json:"quality_grade,omitempty"`
 	QualityScore        *int       `json:"quality_score,omitempty"`
 }
 
@@ -12477,6 +12480,7 @@ type Quality struct {
 }
 
 type QualityScoreReport struct {
+	Scheme    string                    `json:"scheme"`
 	Histogram []ReportByHistogramBucket `json:"histogram"`
 }
 
