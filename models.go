@@ -15872,6 +15872,8 @@ type TrackStatsResponse struct {
 type TranscribeMessageResponse struct {
 	// Duration of the request in milliseconds
 	Duration string `json:"duration"`
+	// Represents any chat message
+	Message MessageResponse `json:"message"`
 }
 
 type TranscriptLanguageResponse struct {
