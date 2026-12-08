@@ -78,8 +78,9 @@ jobs:
           daily run is green again."
           fi
           if [ "$ROUTES" != success ]; then
-            report "Routes unserved past their rollout window" "A route stayed unserved on a regional edge for 14 days after reaching this SDK: $RUN_URL
+            report "Routes unserved past their rollout window" "The Route rollout job did not succeed: $RUN_URL
 
-          The Route rollout job's annotations name each route and edge. The backend has to roll
-          those edges; close the issue once the job is green again."
+          Usually a route stayed unserved on a regional edge for 14 days after reaching this SDK;
+          the job's annotations then name each route and edge, and the backend has to roll those
+          edges. Close the issue once the job is green again."
           fi
