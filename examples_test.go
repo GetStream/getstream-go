@@ -55,6 +55,7 @@ func TestCreateUserAndToken(t *testing.T) {
 		},
 	})
 	require.NoError(t, err)
+	t.Cleanup(func() { deleteUsersWithRetry(client, []string{userID}) })
 	require.NotNil(t, response)
 
 	token, err := client.CreateToken(userID, getstream.WithExpiration(24*time.Hour))
@@ -197,6 +198,7 @@ func TestUsers(t *testing.T) {
 		},
 	})
 	require.NoError(t, err)
+	t.Cleanup(func() { deleteUsersWithRetry(client, []string{userID}) })
 	require.NotEmpty(t, response)
 
 	{
@@ -240,6 +242,7 @@ func TestUsers(t *testing.T) {
 	bobID := uuid.New().String()
 
 	// pre-create the users
+	t.Cleanup(func() { deleteUsersWithRetry(client, []string{aliceID, bobID}) })
 	{
 		response, err := client.UpdateUsers(ctx, &getstream.UpdateUsersRequest{
 			Users: map[string]getstream.UserRequest{

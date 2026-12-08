@@ -128,6 +128,7 @@ func getUser(t *testing.T, client *Stream, name *string, image *string, custom m
 	if err != nil {
 		return nil, err
 	}
+	t.Cleanup(func() { deleteUsersWithRetry(client, []string{userID}) })
 	user := res.Data.Users[userID]
 	return &user, nil
 }

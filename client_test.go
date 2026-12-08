@@ -877,6 +877,7 @@ func TestTeams(t *testing.T) {
 		},
 	})
 	require.NoError(t, err)
+	t.Cleanup(func() { deleteUsersWithRetry(client, []string{userID}) })
 
 	call := client.Video().Call("default", callID)
 	response, err := call.GetOrCreate(ctx, &GetOrCreateCallRequest{
