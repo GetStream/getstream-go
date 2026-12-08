@@ -42,7 +42,9 @@ jobs:
 
       - name: Integration tests
         env:
-          STREAM_BASE_URL: ${{ vars.STREAM_BASE_URL }}
+          # The test app's home-region edge. chat.stream-io-api.com resolves to the runner's
+          # nearest edge, and regional edges learn new routes at different times.
+          STREAM_BASE_URL: ${{ vars.STREAM_BASE_URL || 'https://chat-edge-us-east4-ce1.gcp.stream-io-api.com' }}
           STREAM_API_KEY: ${{ vars.STREAM_API_KEY }}
           STREAM_API_SECRET: ${{ secrets.STREAM_API_SECRET }}
           STREAM_FREEZE_APP_CONFIG: ${{ inputs.freeze-app-config && 'true' || '' }}
