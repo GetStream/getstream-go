@@ -255,6 +255,7 @@ func setupEnvironment(t *testing.T, ctx context.Context, client *getstream.Strea
 		},
 	})
 	// snippet-end: CreateUsers
+	t.Cleanup(func() { deleteUsersWithRetry(client, []string{testUserID, testUserID2}) })
 	if err != nil {
 		t.Logf("⚠️ Setup failed: %v", err)
 		// Continue with tests even if setup partially fails
