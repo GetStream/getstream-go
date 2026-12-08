@@ -14,6 +14,23 @@ jobs:
     uses: ./.github/workflows/run_integration.yml
     secrets: inherit
 
+  # Integration pins one edge, so this is what turns a route red once it stays unserved on any
+  # regional edge for 14 days. One SDK repo is enough: every SDK calls the same routes.
+  routes:
+    name: Route rollout
+    environment: feeds-enabled-shard
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Probe every route on every regional edge
+        env:
+          STREAM_API_KEY: ${{ vars.STREAM_API_KEY }}
+        run: .github/scripts/route_gate.sh --census
+
   # Was a Slack notification, which failed every time it fired: SLACK_NOTIFICATIONS_BOT_TOKEN
   # does not exist in this repository. A failure here lands on no PR, and GitHub emails it
   # only to whoever last edited the cron. Not failure(): a job that hits timeout-minutes
@@ -23,8 +40,8 @@ jobs:
   # always runs on the default branch anyway.
   report:
     name: Report a red run
-    needs: integration
-    if: ${{ !cancelled() && needs.integration.result != 'success' && (github.event_name == 'schedule' || github.ref_name == github.event.repository.default_branch) }}
+    needs: [integration, routes]
+    if: ${{ !cancelled() && (needs.integration.result != 'success' || needs.routes.result != 'success') && (github.event_name == 'schedule' || github.ref_name == github.event.repository.default_branch) }}
     runs-on: { group: github-public-amd64 }
     timeout-minutes: 5
     permissions:

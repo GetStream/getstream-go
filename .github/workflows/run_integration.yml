@@ -50,7 +50,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          go test -json -race -parallel 16 -timeout 20m ./... | tee test.json | jq -rj --unbuffered 'select(.Action == "output") | .Output'
+          go test -json -race -parallel 16 -timeout 20m ./... | tee test.json | jq -rj --unbuffered 'select(.Action == "output" or .Action == "build-output") | .Output'
           status=${PIPESTATUS[0]}
           set -e
           if [ "$status" -ne 0 ]; then .github/scripts/route_gate.sh test.json; fi
