@@ -28,7 +28,8 @@ probe() {
   case $code in
     404) jq -e '.message | test("^[A-Za-z0-9]+ failed with error") and (startswith("Request ") | not)' \
       <<<"${out%$'\n'*}" >/dev/null 2>&1 || echo "missing $base $method $path" ;;
-    2?? | 4??) [ "$code" != 429 ] || echo "unknown $base $method $path $code" ;;
+    # Any other answer, a 5xx included, means the edge knew the route and passed it on.
+    2?? | 4?? | 5??) [ "$code" != 429 ] || echo "unknown $base $method $path $code" ;;
     *) echo "unknown $base $method $path $code" ;;
   esac
 }
@@ -89,7 +90,8 @@ verdicts=$(jq -rs --arg sig "$signature" '
        | "other \($p) failed outside its tests"),
      ($failed[] as $t
        | out($t) as $o
-       | [$o | splits("\n(?=\\s+[\\w.-]+_test\\.go:[0-9]+: )") | select(test("^\\s+[\\w.-]+_test\\.go:[0-9]+: "))] as $logs
+       # Unindented lines are raw prints, which test2json may file under any running test.
+       | [$o | split("\n") | map(select(test("^\\s"))) | join("\n") | splits("\n(?=\\s+[\\w.-]+_test\\.go:[0-9]+: )") | select(test("^\\s+[\\w.-]+_test\\.go:[0-9]+: "))] as $logs
        | [$logs[] | select(test("Error Trace:"))] as $asserts
        | (any($failed[]; startswith($t + "/"))) as $parent
        # Without testify blocks every t.Log/t.Error line counts, since the two look alike.
