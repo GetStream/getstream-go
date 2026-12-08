@@ -11,7 +11,7 @@
     <img src="./assets/logo.svg" width="50%" height="50%">
 </p>
 <p align="center">
-    Official Go API client for Stream Chat and Video, a service for building chat and video applications.
+    Official Go server-side SDK for Stream Chat, Video, Activity Feeds and Moderation.
     <br />
     <a href="https://getstream.io/chat/docs/"><strong>Explore the docs »</strong></a>
     <br />
@@ -67,7 +67,7 @@ If you are currently using [`stream-chat-go`](https://github.com/GetStream/strea
 
 ## What is Stream?
 
-Stream allows developers to rapidly deploy scalable feeds, chat messaging and video with an industry leading 99.999% uptime SLA guarantee.
+Stream allows developers to rapidly deploy scalable feeds, chat messaging, video and content moderation with an industry leading 99.999% uptime SLA guarantee.
 
 Stream provides UI components and state handling that make it easy to build video calling for your app. All calls run on Stream's network of edge servers around the world, ensuring optimal latency and reliability.
 
@@ -78,6 +78,46 @@ Stream is free for most side and hobby projects. To qualify, your project/compan
 ## 😎 Repo Overview 😎
 
 This repo contains the Golang server-side SDK developed by the team and Stream community. For a feature overview please visit our [roadmap](https://github.com/GetStream/protocol/discussions/177).
+
+## 🛡️ Moderate content
+
+Stream Moderation works on its own: it checks text, images, audio and video from any app, and does not need Stream Chat.
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/GetStream/getstream-go/v8"
+)
+
+func main() {
+	client, err := getstream.NewClient("YOUR_API_KEY", "YOUR_API_SECRET")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	resp, err := client.Moderation().Check(context.Background(), &getstream.CheckRequest{
+		EntityType:      "comment", // your own content type; the "stream:" prefix is reserved
+		EntityID:        "comment-123",
+		EntityCreatorID: "user-456",
+		ModerationPayload: &getstream.ModerationPayload{
+			Texts: []string{"Selling a bike, pickup in the city"},
+		},
+		ConfigKey: getstream.PtrTo("my_policy"), // a moderation policy from the dashboard or UpsertConfig
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println(resp.Data.RecommendedAction) // "keep", "flag" or "remove"
+}
+```
+
+Act on `RecommendedAction` in your app: publish on `keep`, publish and review on `flag`, don't publish on `remove`. Flagged and removed content also goes to the review queue. See [Getting started](https://getstream.io/moderation/docs/go-golang/) and the [Check docs](https://getstream.io/moderation/docs/go-golang/content-moderation/check/).
 
 ## 🪵 Logging
 
