@@ -1005,8 +1005,12 @@ type SearchRequest struct {
 	Payload *SearchPayload `json:"-" query:"payload"`
 }
 type SearchAllRequest struct {
+	// Also match the query as a prefix of a member's name, so a channel without a name, such as a one-to-one conversation, can be found by who is in it. Any member's name counts, the caller's included. Defaults to false
+	ChannelsMatchMemberNames *bool `json:"channels_match_member_names,omitempty"`
 	// Number of results per section, 1-30. Defaults to 10. Applies to every requested section; there is no per-section limit
 	Limit *int `json:"limit,omitempty"`
+	// Include the first members of each result's channel, oldest first, the same members the channels section returns. Defaults to false, which returns each result's channel without members
+	MessagesIncludeMembers *bool `json:"messages_include_members,omitempty"`
 	// Free-text search phrase, 1-80 characters after trimming whitespace. Required. Matched as a prefix of a user's name or username and of a channel's name, and as full-text against message text
 	Query *string `json:"query,omitempty"`
 	// Which sections to search: any subset of messages, users and channels. Defaults to all three when omitted; must not be empty when provided. Response sections always appear in the order messages, users, channels
