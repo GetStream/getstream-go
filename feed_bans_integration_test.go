@@ -45,11 +45,12 @@ func TestFeedBansIntegration(t *testing.T) {
 
 	_, err = client.UpdateUsers(ctx, &getstream.UpdateUsersRequest{
 		Users: map[string]getstream.UserRequest{
-			moderatorID: {ID: moderatorID, Name: getstream.PtrTo("Feed Ban Mod"), Role: getstream.PtrTo("admin")},
-			targetID:    {ID: targetID, Name: getstream.PtrTo("Feed Ban Target"), Role: getstream.PtrTo("user")},
+			moderatorID: {ID: moderatorID, Name: getstream.PtrTo("Feed Ban Mod " + moderatorID), Role: getstream.PtrTo("admin")},
+			targetID:    {ID: targetID, Name: getstream.PtrTo("Feed Ban Target " + targetID), Role: getstream.PtrTo("user")},
 		},
 	})
 	require.NoError(t, err, "failed to create users")
+	t.Cleanup(func() { deleteUsersWithRetry(client, []string{moderatorID, targetID}) })
 
 	_, err = feedsClient.GetOrCreateFeed(ctx, userFeedType, feedID, &getstream.GetOrCreateFeedRequest{
 		UserID: &targetID,
@@ -294,12 +295,13 @@ func TestFeedBansPermissionsAndValidation(t *testing.T) {
 
 	_, err = client.UpdateUsers(ctx, &getstream.UpdateUsersRequest{
 		Users: map[string]getstream.UserRequest{
-			adminID:  {ID: adminID, Name: getstream.PtrTo("Admin"), Role: getstream.PtrTo("admin")},
-			userID:   {ID: userID, Name: getstream.PtrTo("Regular"), Role: getstream.PtrTo("user")},
-			targetID: {ID: targetID, Name: getstream.PtrTo("Target"), Role: getstream.PtrTo("user")},
+			adminID:  {ID: adminID, Name: getstream.PtrTo("Admin " + adminID), Role: getstream.PtrTo("admin")},
+			userID:   {ID: userID, Name: getstream.PtrTo("Regular " + userID), Role: getstream.PtrTo("user")},
+			targetID: {ID: targetID, Name: getstream.PtrTo("Target " + targetID), Role: getstream.PtrTo("user")},
 		},
 	})
 	require.NoError(t, err)
+	t.Cleanup(func() { deleteUsersWithRetry(client, []string{adminID, userID, targetID}) })
 
 	_, err = feeds.GetOrCreateFeed(ctx, userFeedType, feedID, &getstream.GetOrCreateFeedRequest{UserID: &targetID})
 	require.NoError(t, err)
