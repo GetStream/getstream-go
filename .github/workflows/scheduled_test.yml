@@ -14,6 +14,23 @@ jobs:
     uses: ./.github/workflows/run_integration.yml
     secrets: inherit
 
+  # Integration pins one edge, so this is what turns a route red once it stays unserved on any
+  # regional edge for 14 days. One SDK repo is enough: every SDK calls the same routes.
+  routes:
+    name: Route rollout
+    environment: feeds-enabled-shard
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Probe every route on every regional edge
+        env:
+          STREAM_API_KEY: ${{ vars.STREAM_API_KEY }}
+        run: .github/scripts/route_gate.sh --census
+
   # Was a Slack notification, which failed every time it fired: SLACK_NOTIFICATIONS_BOT_TOKEN
   # does not exist in this repository. A failure here lands on no PR, and GitHub emails it
   # only to whoever last edited the cron. Not failure(): a job that hits timeout-minutes
@@ -23,33 +40,47 @@ jobs:
   # always runs on the default branch anyway.
   report:
     name: Report a red run
-    needs: integration
-    if: ${{ !cancelled() && needs.integration.result != 'success' && (github.event_name == 'schedule' || github.ref_name == github.event.repository.default_branch) }}
+    needs: [integration, routes]
+    if: ${{ !cancelled() && (needs.integration.result != 'success' || needs.routes.result != 'success') && (github.event_name == 'schedule' || github.ref_name == github.event.repository.default_branch) }}
     runs-on: { group: github-public-amd64 }
     timeout-minutes: 5
     permissions:
       issues: write
     steps:
-      - name: Open or update the tracking issue
+      - name: Open or update the tracking issues
         env:
           GH_TOKEN: ${{ github.token }}
-          TITLE: Daily integration run is red
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          INTEGRATION: ${{ needs.integration.result }}
+          ROUTES: ${{ needs.routes.result }}
         run: |
           # Unguarded, a non-2xx would abort the step under `bash -e` and a red run would
           # report nothing at all. Fail toward creating the issue, which is the loud way.
-          if ! num="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" \
-            --json number,title --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")"; then
-            echo "::warning::Could not list open issues; creating a new one."
-            num=""
-          fi
-          if [ -n "$num" ]; then
-            gh issue comment "$num" --repo "$GITHUB_REPOSITORY" --body "Still red: $RUN_URL"
-          else
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body \
-              "The daily integration run failed: $RUN_URL
+          report() {
+            local title=$1 body=$2 num
+            if ! num="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" \
+              --json number,title --jq "map(select(.title == \"$title\")) | .[0].number // empty")"; then
+              echo "::warning::Could not list open issues; creating a new one."
+              num=""
+            fi
+            if [ -n "$num" ]; then
+              gh issue comment "$num" --repo "$GITHUB_REPOSITORY" --body "Still red: $RUN_URL"
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+            fi
+          }
+          # One issue per signal: a rollout gap can last days and must not hide a new regression.
+          if [ "$INTEGRATION" != success ]; then
+            report "Daily integration run is red" "The daily integration run failed: $RUN_URL
 
           Integration is advisory, so nothing is blocked by this. It still has to be read: decide
           whether this is the Stream app, the backend, or this SDK, and close the issue once a
           daily run is green again."
+          fi
+          if [ "$ROUTES" != success ]; then
+            report "Routes unserved past their rollout window" "The Route rollout job did not succeed: $RUN_URL
+
+          Usually a route stayed unserved on a regional edge for 14 days after reaching this SDK;
+          the job's annotations then name each route and edge, and the backend has to roll those
+          edges. Close the issue once the job is green again."
           fi

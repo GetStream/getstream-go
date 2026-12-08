@@ -31,6 +31,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # route_gate.sh dates each route by the commit that added it.
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Set up Go 1.24
@@ -40,8 +42,15 @@ jobs:
 
       - name: Integration tests
         env:
-          STREAM_BASE_URL: ${{ vars.STREAM_BASE_URL }}
+          # Regional edges learn new routes at different times; pin one so results are stable.
+          STREAM_BASE_URL: https://chat-edge-us-east4-ce1.gcp.stream-io-api.com
           STREAM_API_KEY: ${{ vars.STREAM_API_KEY }}
           STREAM_API_SECRET: ${{ secrets.STREAM_API_SECRET }}
           STREAM_FREEZE_APP_CONFIG: ${{ inputs.freeze-app-config && 'true' || '' }}
-        run: go test -v -race -parallel 16 -timeout 20m ./...
+        shell: bash
+        run: |
+          set +e
+          go test -json -race -parallel 16 -timeout 20m ./... | tee test.json | jq -rj --unbuffered 'select(.Action == "output" or .Action == "build-output") | .Output'
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ]; then .github/scripts/route_gate.sh test.json; fi
