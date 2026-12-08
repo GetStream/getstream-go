@@ -279,7 +279,8 @@ func TestClientInfoLogWithUserHTTPClient(t *testing.T) {
 }
 
 func TestClientGetters(t *testing.T) {
-	t.Setenv(EnvStreamBaseUrl, "") // the integration job points it at a regional edge
+	// run_integration.yml sets STREAM_BASE_URL, which would replace DefaultBaseURL asserted below.
+	t.Setenv(EnvStreamBaseUrl, "")
 	customLogger := NewDefaultLogger(os.Stderr, "", log.LstdFlags, LogLevelInfo)
 	client, err := NewClient("apiKey", "apiSecret", WithLogger(customLogger))
 	require.NoError(t, err)
