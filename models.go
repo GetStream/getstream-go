@@ -2008,34 +2008,44 @@ type Bound struct {
 }
 
 type BroadcastDailyRollup struct {
-	Broadcasts                int                       `json:"broadcasts"`
-	Day                       string                    `json:"day"`
-	DeadAirS                  int                       `json:"dead_air_s"`
-	HoursWatched              float64                   `json:"hours_watched"`
-	IncidentWindows           int                       `json:"incident_windows"`
-	MaxPeakConcurrentViewers  int                       `json:"max_peak_concurrent_viewers"`
-	Note                      string                    `json:"note"`
-	SchemaVersion             string                    `json:"schema_version"`
-	SourceDrops               int                       `json:"source_drops"`
-	UniqueViewersSum          int                       `json:"unique_viewers_sum"`
-	TopBroadcasts             []TopBroadcast            `json:"top_broadcasts"`
-	PoorViewersByCause        PoorByCause               `json:"poor_viewers_by_cause"`
-	BroadcastsWithScreenshare *int                      `json:"broadcasts_with_screenshare,omitempty"`
-	ReceivedResolution        *RollupReceivedResolution `json:"received_resolution,omitempty"`
+	Broadcasts   int     `json:"broadcasts"`
+	Day          string  `json:"day"`
+	DeadAirS     int     `json:"dead_air_s"`
+	HoursWatched float64 `json:"hours_watched"`
+	// Number of the day's interruption incidents, host-side restarts included. Deprecated: Use delivery_incident_windows and source_incident_windows, which split this count in two.
+	// Deprecated: this field is deprecated.
+	IncidentWindows          int            `json:"incident_windows"`
+	MaxPeakConcurrentViewers int            `json:"max_peak_concurrent_viewers"`
+	Note                     string         `json:"note"`
+	SchemaVersion            string         `json:"schema_version"`
+	SourceDrops              int            `json:"source_drops"`
+	UniqueViewersSum         int            `json:"unique_viewers_sum"`
+	TopBroadcasts            []TopBroadcast `json:"top_broadcasts"`
+	// Deprecated: this field is deprecated.
+	PoorViewersByCause        PoorByCause `json:"poor_viewers_by_cause"`
+	BroadcastsWithScreenshare *int        `json:"broadcasts_with_screenshare,omitempty"`
+	// Number of the day's quality.delivery_incidents.
+	DeliveryIncidentWindows *int `json:"delivery_incident_windows,omitempty"`
+	// Number of the day's quality.source_incidents.
+	SourceIncidentWindows  *int                      `json:"source_incident_windows,omitempty"`
+	ReceivedResolution     *RollupReceivedResolution `json:"received_resolution,omitempty"`
+	UnstableViewersByCause *UnstableByCause          `json:"unstable_viewers_by_cause,omitempty"`
 }
 
 type BroadcastDigest struct {
-	SchemaVersion      string              `json:"schema_version"`
-	Audience           Audience            `json:"audience"`
-	Broadcast          BroadcastInfo       `json:"broadcast"`
-	Coverage           Coverage            `json:"coverage"`
-	Joins              Joins               `json:"joins"`
+	SchemaVersion string        `json:"schema_version"`
+	Audience      Audience      `json:"audience"`
+	Broadcast     BroadcastInfo `json:"broadcast"`
+	Coverage      Coverage      `json:"coverage"`
+	Joins         Joins         `json:"joins"`
+	// Deprecated: this field is deprecated.
 	PoorTail           PoorTail            `json:"poor_tail"`
 	Quality            Quality             `json:"quality"`
 	Segments           Segments            `json:"segments"`
 	Source             SourceHealth        `json:"source"`
 	Viewers            ViewerBehavior      `json:"viewers"`
 	ReceivedResolution *ReceivedResolution `json:"received_resolution,omitempty"`
+	UnstableTail       *UnstableTail       `json:"unstable_tail,omitempty"`
 }
 
 type BroadcastInfo struct {
@@ -2055,9 +2065,13 @@ type BroadcastSegment struct {
 	Sessions        int      `json:"sessions"`
 	AvgQualityScore *float64 `json:"avg_quality_score,omitempty"`
 	P5QualityScore  *float64 `json:"p5_quality_score,omitempty"`
-	PoorPct         *float64 `json:"poor_pct,omitempty"`
-	SharePct        *float64 `json:"share_pct,omitempty"`
-	WatchSharePct   *float64 `json:"watch_share_pct,omitempty"`
+	// Share of the bucket's scored connections under 70. Deprecated: Use unstable_pct, the same value.
+	// Deprecated: this field is deprecated.
+	PoorPct  *float64 `json:"poor_pct,omitempty"`
+	SharePct *float64 `json:"share_pct,omitempty"`
+	// Share of the bucket's scored connections under 70 (below grade B).
+	UnstablePct   *float64 `json:"unstable_pct,omitempty"`
+	WatchSharePct *float64 `json:"watch_share_pct,omitempty"`
 }
 
 type BroadcastSettings struct {
@@ -3149,10 +3163,13 @@ type CallStatsParticipantCounts struct {
 	AvgUserRating            *float64 `json:"avg_user_rating,omitempty"`
 	CallEventCount           *int     `json:"call_event_count,omitempty"`
 	CqGrade                  *string  `json:"cq_grade,omitempty"`
+	CqNetworkScore           *int     `json:"cq_network_score,omitempty"`
 	CqScore                  *int     `json:"cq_score,omitempty"`
+	CqStablePct              *int     `json:"cq_stable_pct,omitempty"`
 	MaxFreezesDurationMs     *int     `json:"max_freezes_duration_ms,omitempty"`
 	MinUserRating            *int     `json:"min_user_rating,omitempty"`
 	TotalParticipantDuration *int     `json:"total_participant_duration,omitempty"`
+	CqAffectedBy             []string `json:"cq_affected_by,omitempty"`
 }
 
 type CallStatsParticipantSession struct {
@@ -3162,6 +3179,7 @@ type CallStatsParticipantSession struct {
 	Browser                 *string             `json:"browser,omitempty"`
 	BrowserVersion          *string             `json:"browser_version,omitempty"`
 	CqGrade                 *string             `json:"cq_grade,omitempty"`
+	CqNetworkScore          *int                `json:"cq_network_score,omitempty"`
 	CqScore                 *int                `json:"cq_score,omitempty"`
 	CurrentIp               *string             `json:"current_ip,omitempty"`
 	CurrentSfu              *string             `json:"current_sfu,omitempty"`
@@ -3178,6 +3196,7 @@ type CallStatsParticipantSession struct {
 	StartedAt               *Timestamp          `json:"started_at,omitempty"`
 	UnifiedSessionID        *string             `json:"unified_session_id,omitempty"`
 	WebrtcVersion           *string             `json:"webrtc_version,omitempty"`
+	CqAffectedBy            []string            `json:"cq_affected_by,omitempty"`
 	Location                *CallStatsLocation  `json:"location,omitempty"`
 }
 
@@ -6189,9 +6208,13 @@ type DeliveryZoneSegment struct {
 	Sessions        int      `json:"sessions"`
 	AvgQualityScore *float64 `json:"avg_quality_score,omitempty"`
 	P5QualityScore  *float64 `json:"p5_quality_score,omitempty"`
-	PoorPct         *float64 `json:"poor_pct,omitempty"`
-	SharePct        *float64 `json:"share_pct,omitempty"`
-	WatchSharePct   *float64 `json:"watch_share_pct,omitempty"`
+	// Share of the bucket's scored connections under 70. Deprecated: Use unstable_pct, the same value.
+	// Deprecated: this field is deprecated.
+	PoorPct  *float64 `json:"poor_pct,omitempty"`
+	SharePct *float64 `json:"share_pct,omitempty"`
+	// Share of the bucket's scored connections under 70 (below grade B).
+	UnstablePct   *float64 `json:"unstable_pct,omitempty"`
+	WatchSharePct *float64 `json:"watch_share_pct,omitempty"`
 }
 
 // How auto translation picks target languages from the languages of the channel's members
@@ -6357,6 +6380,7 @@ type EncodingProfile struct {
 	PowerEfficient              *bool          `json:"power_efficient,omitempty"`
 	Resolution                  *string        `json:"resolution,omitempty"`
 	SimulcastLayers             *int           `json:"simulcast_layers,omitempty"`
+	Video                       *string        `json:"video,omitempty"`
 }
 
 type EncryptionSettingsRequest struct {
@@ -8657,6 +8681,15 @@ type GoLiveResponse struct {
 
 type GoogleVisionConfig struct {
 	Enabled *bool `json:"enabled,omitempty"`
+}
+
+type GradeShares struct {
+	A *float64 `json:"a,omitempty"`
+	B *float64 `json:"b,omitempty"`
+	C *float64 `json:"c,omitempty"`
+	D *float64 `json:"d,omitempty"`
+	E *float64 `json:"e,omitempty"`
+	F *float64 `json:"f,omitempty"`
 }
 
 type GroupedChannelsBucket struct {
@@ -12468,15 +12501,25 @@ type PushTemplateResponse struct {
 }
 
 type Quality struct {
-	ViewerInterruptionNote    string      `json:"viewer_interruption_note"`
-	InterruptionIncidents     []Incident  `json:"interruption_incidents"`
-	ConnectionAvgJitterMs     Percentiles `json:"connection_avg_jitter_ms"`
-	ConnectionAvgLatencyMs    Percentiles `json:"connection_avg_latency_ms"`
-	ScoreBandsByConnectionPct ScoreBands  `json:"score_bands_by_connection_pct"`
-	ScoreBandsByWatchTimePct  ScoreBands  `json:"score_bands_by_watch_time_pct"`
-	P50QualityScore           *float64    `json:"p50_quality_score,omitempty"`
-	P5QualityScore            *float64    `json:"p5_quality_score,omitempty"`
-	ViewerInterruptionRatePct *float64    `json:"viewer_interruption_rate_pct,omitempty"`
+	ViewerInterruptionNote string `json:"viewer_interruption_note"`
+	// Windows where many viewers were interrupted at once, host-side restarts included. Deprecated: Use delivery_incidents and source_incidents, which split these incidents in two.
+	// Deprecated: this field is deprecated.
+	InterruptionIncidents  []Incident  `json:"interruption_incidents"`
+	ConnectionAvgJitterMs  Percentiles `json:"connection_avg_jitter_ms"`
+	ConnectionAvgLatencyMs Percentiles `json:"connection_avg_latency_ms"`
+	// Deprecated: this field is deprecated.
+	ScoreBandsByConnectionPct ScoreBands `json:"score_bands_by_connection_pct"`
+	// Deprecated: this field is deprecated.
+	ScoreBandsByWatchTimePct  ScoreBands `json:"score_bands_by_watch_time_pct"`
+	P50QualityScore           *float64   `json:"p50_quality_score,omitempty"`
+	P5QualityScore            *float64   `json:"p5_quality_score,omitempty"`
+	ViewerInterruptionRatePct *float64   `json:"viewer_interruption_rate_pct,omitempty"`
+	// The interruption incidents not caused by the host: viewers interrupted at once by delivery.
+	DeliveryIncidents []Incident `json:"delivery_incidents,omitempty"`
+	// The interruption incidents caused by the host's own restart: viewers rejoined in sync while the host's stream restarted on an SFU that stayed up.
+	SourceIncidents            []Incident   `json:"source_incidents,omitempty"`
+	GradeSharesByConnectionPct *GradeShares `json:"grade_shares_by_connection_pct,omitempty"`
+	GradeSharesByWatchTimePct  *GradeShares `json:"grade_shares_by_watch_time_pct,omitempty"`
 }
 
 type QualityScoreReport struct {
@@ -15828,10 +15871,14 @@ type TimeWindow struct {
 }
 
 type TopBroadcast struct {
-	CallCid               string   `json:"call_cid"`
-	HoursWatched          float64  `json:"hours_watched"`
-	PeakConcurrentViewers int      `json:"peak_concurrent_viewers"`
-	PoorPct               *float64 `json:"poor_pct,omitempty"`
+	CallCid               string  `json:"call_cid"`
+	HoursWatched          float64 `json:"hours_watched"`
+	PeakConcurrentViewers int     `json:"peak_concurrent_viewers"`
+	// Share of the broadcast's scored connections under 70. Deprecated: Use unstable_pct, the same value.
+	// Deprecated: this field is deprecated.
+	PoorPct *float64 `json:"poor_pct,omitempty"`
+	// Share of the broadcast's scored connections under 70 (below grade B).
+	UnstablePct *float64 `json:"unstable_pct,omitempty"`
 }
 
 // A single metric event to track for an activity
@@ -16199,6 +16246,30 @@ type UnreadCountsThread struct {
 	ParentMessageID string `json:"parent_message_id"`
 	// The number of unread replies inside the thread.
 	UnreadCount int `json:"unread_count"`
+}
+
+type UnstableByCause struct {
+	Delivery      int `json:"delivery"`
+	Edge          int `json:"edge"`
+	IsolatedLocal int `json:"isolated_local"`
+	Source        int `json:"source"`
+	Unattributed  int `json:"unattributed"`
+}
+
+type UnstableSupporting struct {
+	DeliveryIncidentWindows []Incident   `json:"delivery_incident_windows"`
+	EdgeOutlierZones        []string     `json:"edge_outlier_zones"`
+	SourceDropWindows       []TimeWindow `json:"source_drop_windows"`
+	SourceIncidentWindows   []Incident   `json:"source_incident_windows"`
+}
+
+type UnstableTail struct {
+	Note            string             `json:"note"`
+	StableViewers   int                `json:"stable_viewers"`
+	UnstableTotal   int                `json:"unstable_total"`
+	Supporting      UnstableSupporting `json:"supporting"`
+	UnstableByCause UnstableByCause    `json:"unstable_by_cause"`
+	StablePct       *float64           `json:"stable_pct,omitempty"`
 }
 
 type UpdateActivitiesPartialBatchResponse struct {
