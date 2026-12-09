@@ -1190,6 +1190,8 @@ type CreateDeviceRequest struct {
 	PushProvider PushProviderName `json:"push_provider"`
 	// Stable physical device identifier used to deduplicate pushes across push providers (e.g. APNs VoIP and Firebase on the same iOS device). Distinct from 'id', which is the push token.
 	HardwareID *string `json:"hardware_id,omitempty"`
+	// What 'id' holds for a firebase device: 'token' (an FCM registration token, the default) or 'fid' (a Firebase Installation ID). Only firebase push providers accept 'fid'. When omitted on re-registration, the stored value is kept.
+	IDType *string `json:"id_type,omitempty"`
 	// Push provider name
 	PushProviderName *string `json:"push_provider_name,omitempty"`
 	// **Server-side only**. User ID which server acts upon
@@ -1333,8 +1335,9 @@ type DeleteActivitiesRequest struct {
 	// Whether to also delete any notification activities created from mentions in these activities
 	DeleteNotificationActivity *bool `json:"delete_notification_activity,omitempty"`
 	// Whether to permanently delete the activities
-	HardDelete *bool   `json:"hard_delete,omitempty"`
-	UserID     *string `json:"user_id,omitempty"`
+	HardDelete *bool `json:"hard_delete,omitempty"`
+	// Server-side only. The user the delete is made for (user.id works too; if both are set they must match). A soft delete records this user as the deleter, so they can restore the activities client-side; without it, no client can restore a server-side delete.
+	UserID *string `json:"user_id,omitempty"`
 	// User request object
 	User *UserRequest `json:"user,omitempty"`
 }
@@ -1459,8 +1462,9 @@ type QueryActivitySharesRequest struct {
 	Next  *string `json:"-" query:"next"`
 }
 type DeleteActivityRequest struct {
-	HardDelete                 *bool `json:"-" query:"hard_delete"`
-	DeleteNotificationActivity *bool `json:"-" query:"delete_notification_activity"`
+	HardDelete                 *bool   `json:"-" query:"hard_delete"`
+	DeleteNotificationActivity *bool   `json:"-" query:"delete_notification_activity"`
+	UserID                     *string `json:"-" query:"user_id"`
 }
 type GetActivityRequest struct {
 	CommentSort                  *string `json:"-" query:"comment_sort"`
@@ -1734,8 +1738,9 @@ type AddCommentBookmarkRequest struct {
 	User *UserRequest `json:"user,omitempty"`
 }
 type DeleteCommentRequest struct {
-	HardDelete                 *bool `json:"-" query:"hard_delete"`
-	DeleteNotificationActivity *bool `json:"-" query:"delete_notification_activity"`
+	HardDelete                 *bool   `json:"-" query:"hard_delete"`
+	DeleteNotificationActivity *bool   `json:"-" query:"delete_notification_activity"`
+	UserID                     *string `json:"-" query:"user_id"`
 }
 type GetCommentRequest struct {
 	UserID        *string `json:"-" query:"user_id"`

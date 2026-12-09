@@ -3167,9 +3167,11 @@ type CallStatsParticipantCounts struct {
 	CqNetworkScore           *int     `json:"cq_network_score,omitempty"`
 	CqScore                  *int     `json:"cq_score,omitempty"`
 	CqStablePct              *int     `json:"cq_stable_pct,omitempty"`
+	FailedJoinAttempts       *int     `json:"failed_join_attempts,omitempty"`
 	MaxFreezesDurationMs     *int     `json:"max_freezes_duration_ms,omitempty"`
 	MinUserRating            *int     `json:"min_user_rating,omitempty"`
 	TotalParticipantDuration *int     `json:"total_participant_duration,omitempty"`
+	UsersFailedToJoin        *int     `json:"users_failed_to_join,omitempty"`
 	CqAffectedBy             []string `json:"cq_affected_by,omitempty"`
 }
 
@@ -6260,6 +6262,8 @@ type DeviceResponse struct {
 	DisabledReason *string `json:"disabled_reason,omitempty"`
 	// Stable physical device identifier used to deduplicate pushes across push providers
 	HardwareID *string `json:"hardware_id,omitempty"`
+	// What 'id' holds for a firebase device: 'token' (an FCM registration token) or 'fid' (a Firebase Installation ID). Omitted means 'token'.
+	IDType *string `json:"id_type,omitempty"`
 	// Push provider name
 	PushProviderName *string `json:"push_provider_name,omitempty"`
 	// When true the token is for Apple VoIP push notifications

@@ -237,7 +237,7 @@ func (c *FeedsClient) UpdateActivity(ctx context.Context, id string, request *Up
 	return res, err
 }
 
-// Restores a soft-deleted, moderation-removed, or shadow-blocked activity by its ID. Deleted activities can be restored by the owner (client-side). Moderation-blocked activities can only be restored server-side.
+// Restores a soft-deleted, moderation-removed, or shadow-blocked activity by its ID. Client-side, a soft-deleted activity can be restored only by the user who deleted it (for a server-side delete, the user_id it was made for); activities deleted before deleters were recorded can be restored by their author. Moderation-blocked activities can only be restored server-side.
 func (c *FeedsClient) RestoreActivity(ctx context.Context, id string, request *RestoreActivityRequest) (*StreamResponse[RestoreActivityResponse], error) {
 	var result RestoreActivityResponse
 	pathParams := map[string]string{
@@ -507,7 +507,7 @@ func (c *FeedsClient) GetCommentReplies(ctx context.Context, id string, request 
 	return res, err
 }
 
-// Restores a soft-deleted, moderation-removed, or shadow-blocked comment by its ID. Deleted comments can be restored client-side; that undeletes the comment and its descendants without undoing moderation on replies. Moderation-blocked comments can only be restored server-side, which also clears moderation on descendants.
+// Restores a soft-deleted, moderation-removed, or shadow-blocked comment by its ID. Client-side, a soft-deleted comment can be restored only by the user who deleted it (for a server-side delete, the user_id it was made for); comments deleted before deleters were recorded can be restored by their author. A client-side restore undeletes the comment and the descendants removed by the same delete, without undoing moderation on replies. Moderation-blocked comments can only be restored server-side, which also clears moderation on descendants.
 func (c *FeedsClient) RestoreComment(ctx context.Context, id string, request *RestoreCommentRequest) (*StreamResponse[RestoreCommentResponse], error) {
 	var result RestoreCommentResponse
 	pathParams := map[string]string{
