@@ -6611,6 +6611,7 @@ type EventHook struct {
 	TimeoutMs      *int                           `json:"timeout_ms,omitempty"`
 	UpdatedAt      *Timestamp                     `json:"updated_at,omitempty"`
 	WebhookUrl     *string                        `json:"webhook_url,omitempty"`
+	ChannelTypes   []string                       `json:"channel_types,omitempty"`
 	EventTypes     []string                       `json:"event_types,omitempty"`
 	Callback       *AsyncModerationCallbackConfig `json:"callback,omitempty"`
 	FailoverConfig *WebhookFailoverConfig         `json:"failover_config,omitempty"`
