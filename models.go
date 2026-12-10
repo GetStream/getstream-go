@@ -8385,13 +8385,14 @@ type GetImportV2TaskResponse struct {
 	AppPk     int       `json:"app_pk"`
 	CreatedAt Timestamp `json:"created_at"`
 	// Duration of the request in milliseconds
-	Duration  string               `json:"duration"`
-	ID        string               `json:"id"`
-	Product   string               `json:"product"`
-	State     int                  `json:"state"`
-	UpdatedAt Timestamp            `json:"updated_at"`
-	Settings  ImportV2TaskSettings `json:"settings"`
-	Result    map[string]any       `json:"result,omitempty"`
+	Duration         string                         `json:"duration"`
+	ID               string                         `json:"id"`
+	Product          string                         `json:"product"`
+	State            int                            `json:"state"`
+	UpdatedAt        Timestamp                      `json:"updated_at"`
+	Settings         ImportV2TaskSettings           `json:"settings"`
+	ValidationErrors []ImportV2FileValidationErrors `json:"validation_errors,omitempty"`
+	Result           map[string]any                 `json:"result,omitempty"`
 }
 
 // Response containing the stream key and its secret
@@ -8904,15 +8905,28 @@ type ImportTaskHistory struct {
 	PrevState string    `json:"prev_state"`
 }
 
+// The validation failures of one import file, grouped by reason
+type ImportV2FileValidationErrors struct {
+	// Path of the file in the import source
+	File string `json:"file"`
+	// Validation of the file stopped early, or its failures were too many to summarise in full, so the file may hold more failing rows than total
+	StoppedEarly bool `json:"stopped_early"`
+	// Number of failing rows recorded for the file
+	Total int `json:"total"`
+	// One entry per distinct reason, in order of first failing line. At most 50 reasons are listed per import, so a file can have total > 0 and no entries
+	Errors []ImportV2ValidationError `json:"errors"`
+}
+
 type ImportV2TaskItem struct {
-	AppPk     int                  `json:"app_pk"`
-	CreatedAt Timestamp            `json:"created_at"`
-	ID        string               `json:"id"`
-	Product   string               `json:"product"`
-	State     int                  `json:"state"`
-	UpdatedAt Timestamp            `json:"updated_at"`
-	Settings  ImportV2TaskSettings `json:"settings"`
-	Result    map[string]any       `json:"result,omitempty"`
+	AppPk            int                            `json:"app_pk"`
+	CreatedAt        Timestamp                      `json:"created_at"`
+	ID               string                         `json:"id"`
+	Product          string                         `json:"product"`
+	State            int                            `json:"state"`
+	UpdatedAt        Timestamp                      `json:"updated_at"`
+	Settings         ImportV2TaskSettings           `json:"settings"`
+	ValidationErrors []ImportV2FileValidationErrors `json:"validation_errors,omitempty"`
+	Result           map[string]any                 `json:"result,omitempty"`
 }
 
 type ImportV2TaskSettings struct {
@@ -8930,6 +8944,18 @@ type ImportV2TaskSettingsS3 struct {
 	Bucket *string `json:"bucket,omitempty"`
 	Dir    *string `json:"dir,omitempty"`
 	Region *string `json:"region,omitempty"`
+}
+
+// One validation failure reason in an import file and the lines that failed with it
+type ImportV2ValidationError struct {
+	// Number of failures with this reason, including those not listed in lines
+	Count int `json:"count"`
+	// Why the rows failed
+	Reason string `json:"reason"`
+	// 1-based file lines that failed with this reason, at most 100. Empty when the whole file failed
+	Lines []int `json:"lines"`
+	// Type of the failing rows, e.g. user or activity. Empty when the whole file failed
+	ItemType *string `json:"item_type,omitempty"`
 }
 
 type Incident struct {
