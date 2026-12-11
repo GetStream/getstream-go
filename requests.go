@@ -2546,6 +2546,10 @@ type CreateGuestRequest struct {
 	// User request object
 	User UserRequest `json:"user"`
 }
+type RefreshGuestRequest struct {
+	// Previous guest access token (may also be supplied in the Authorization header)
+	Token *string `json:"token,omitempty"`
+}
 type GetHookEventsRequest struct {
 	Product []string `json:"-" query:"product"`
 }

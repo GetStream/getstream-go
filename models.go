@@ -4329,7 +4329,9 @@ type ChannelRewoundEvent struct {
 	Cid        *string    `json:"cid,omitempty"`
 	ReceivedAt *Timestamp `json:"received_at,omitempty"`
 	// The team ID
-	Team          *string                   `json:"team,omitempty"`
+	Team *string `json:"team,omitempty"`
+	// The channel's merged hidden created_at ranges after the rewind, every earlier rewind's included, sorted by `from`, at most 100. `to` is always hidden, `from` only when `from_inclusive` is true. Ranges only grow and events can arrive out of order, so union them with the ranges already held
+	HiddenRanges  []HiddenRangeResponse     `json:"hidden_ranges,omitempty"`
 	ChannelCustom map[string]any            `json:"channel_custom,omitempty"`
 	User          *UserResponseCommonFields `json:"user,omitempty"`
 }
@@ -8603,9 +8605,10 @@ type GetRepliesResponse struct {
 // Basic response information
 type GetRetentionPolicyResponse struct {
 	// Duration of the request in milliseconds
-	Duration         string                    `json:"duration"`
-	Policies         []RetentionPolicy         `json:"policies"`
-	ChannelTypeRules []ChannelTypeRuleResponse `json:"channel_type_rules,omitempty"`
+	Duration                    string                    `json:"duration"`
+	Policies                    []RetentionPolicy         `json:"policies"`
+	ChannelTypeRules            []ChannelTypeRuleResponse `json:"channel_type_rules,omitempty"`
+	OldMessagesChannelTypeRules []ChannelTypeRuleResponse `json:"old_messages_channel_type_rules,omitempty"`
 }
 
 // Basic response information
@@ -8764,6 +8767,16 @@ type HarmConfig struct {
 	Threshold       *int             `json:"threshold,omitempty"`
 	ActionSequences []ActionSequence `json:"action_sequences,omitempty"`
 	HarmTypes       []string         `json:"harm_types,omitempty"`
+}
+
+// A created_at range of messages hidden by the rewinds of an agent channel. The bounds have microsecond precision and the first message sent after a rewind can be 1µs after `to`: compare them with message created_at at microsecond precision or finer, never through a millisecond date
+type HiddenRangeResponse struct {
+	// Lower bound: the created_at of the message a rewind rewound to. Hidden only when `from_inclusive` is true
+	From Timestamp `json:"from"`
+	// Whether a message created exactly at `from` is hidden too
+	FromInclusive bool `json:"from_inclusive"`
+	// Upper bound, always hidden: a message created after it is visible
+	To Timestamp `json:"to"`
 }
 
 // Basic response information
@@ -13952,6 +13965,40 @@ func (c RestrictReplies) String() string {
 	return string(c)
 }
 
+// Emitted once per retention cleanup batch with the channels it hard-deleted.
+type RetentionChannelsDeletedEvent struct {
+	// Date/time of creation
+	CreatedAt Timestamp `json:"created_at"`
+	// The retention policy run that deleted the channels, e.g. inactive-channels or inactive-channels@type:messaging
+	Policy string `json:"policy"`
+	// The channels the batch deleted
+	Channels []RetentionDeletedChannel `json:"channels"`
+	Custom   map[string]any            `json:"custom"`
+	// The type of event: "retention.channels.deleted" in this case
+	Type string `json:"type"`
+	// The channel type the run was limited to, set only for per-channel-type runs
+	ChannelType *string    `json:"channel_type,omitempty"`
+	ReceivedAt  *Timestamp `json:"received_at,omitempty"`
+}
+
+func (e *RetentionChannelsDeletedEvent) GetEventType() string {
+	return e.Type
+}
+
+// A channel hard-deleted by the retention cleanup
+type RetentionDeletedChannel struct {
+	// The CID of the deleted channel
+	Cid string `json:"cid"`
+	// The ID of the deleted channel
+	ID string `json:"id"`
+	// The number of members the channel had
+	MemberCount int `json:"member_count"`
+	// The type of the deleted channel
+	Type string `json:"type"`
+	// IDs of the channel's members, at most 100; member_count gives the full count
+	MemberIds []string `json:"member_ids"`
+}
+
 type RetentionPolicy struct {
 	AppPk     int          `json:"app_pk"`
 	EnabledAt Timestamp    `json:"enabled_at"`
@@ -13964,6 +14011,7 @@ const (
 	RetentionPolicyTypeInactiveChannels       RetentionPolicyType = "inactive-channels"
 	RetentionPolicyTypeInactiveChannelsByType RetentionPolicyType = "inactive-channels-by-type"
 	RetentionPolicyTypeOldMessages            RetentionPolicyType = "old-messages"
+	RetentionPolicyTypeOldMessagesByType      RetentionPolicyType = "old-messages-by-type"
 )
 
 func (c RetentionPolicyType) String() string {

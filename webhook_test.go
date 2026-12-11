@@ -258,6 +258,7 @@ func TestParseWebhookEvent(t *testing.T) {
 		{"parse reminder.created", []byte(`{"type":"reminder.created"}`), "reminder.created", false},
 		{"parse reminder.deleted", []byte(`{"type":"reminder.deleted"}`), "reminder.deleted", false},
 		{"parse reminder.updated", []byte(`{"type":"reminder.updated"}`), "reminder.updated", false},
+		{"parse retention.channels.deleted", []byte(`{"type":"retention.channels.deleted"}`), "retention.channels.deleted", false},
 		{"parse review_queue_item.new", []byte(`{"type":"review_queue_item.new"}`), "review_queue_item.new", false},
 		{"parse review_queue_item.updated", []byte(`{"type":"review_queue_item.updated"}`), "review_queue_item.updated", false},
 		{"parse scheduled_message.failed", []byte(`{"type":"scheduled_message.failed"}`), "scheduled_message.failed", false},
