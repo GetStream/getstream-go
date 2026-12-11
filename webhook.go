@@ -198,6 +198,7 @@ const (
 	EventTypeReminderCreated                    = "reminder.created"
 	EventTypeReminderDeleted                    = "reminder.deleted"
 	EventTypeReminderUpdated                    = "reminder.updated"
+	EventTypeRetentionChannelsDeleted           = "retention.channels.deleted"
 	EventTypeReviewQueueItemNew                 = "review_queue_item.new"
 	EventTypeReviewQueueItemUpdated             = "review_queue_item.updated"
 	EventTypeScheduledMessageFailed             = "scheduled_message.failed"
@@ -669,6 +670,8 @@ func ParseWebhookEvent(rawEvent []byte) (WebhookEvent, error) {
 		event = new(ReminderDeletedEvent)
 	case "reminder.updated":
 		event = new(ReminderUpdatedEvent)
+	case "retention.channels.deleted":
+		event = new(RetentionChannelsDeletedEvent)
 	case "review_queue_item.new":
 		event = new(ReviewQueueItemNewEvent)
 	case "review_queue_item.updated":

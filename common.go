@@ -187,6 +187,13 @@ func (c *Client) CreateGuest(ctx context.Context, request *CreateGuestRequest) (
 	return res, err
 }
 
+// Renews a guest access token (accepted up to 7 days past expiry when sent in the JSON `token` body field) for the same guest user id
+func (c *Client) RefreshGuest(ctx context.Context, request *RefreshGuestRequest) (*StreamResponse[CreateGuestResponse], error) {
+	var result CreateGuestResponse
+	res, err := MakeRequest[RefreshGuestRequest, CreateGuestResponse](c, ctx, "POST", "/api/v2/guest/refresh", nil, request, &result, nil)
+	return res, err
+}
+
 func (c *Client) GetHookEvents(ctx context.Context, request *GetHookEventsRequest) (*StreamResponse[GetHookEventsResponse], error) {
 	var result GetHookEventsResponse
 	params := extractQueryParams(request)
