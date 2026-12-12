@@ -2,6 +2,52 @@
 
 All notable changes to this project will be documented in this file. Releases are automated by [release-please](https://github.com/googleapis/release-please); see [Conventional Commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [8.6.0](https://github.com/GetStream/getstream-go/compare/v8.5.0...v8.6.0) (2026-12-11)
+
+
+### Features
+
+* add activity_copy_after to FollowRequest ([2b27b41](https://github.com/GetStream/getstream-go/commit/2b27b4181b73a4366e3a2a4a0c1b0e4973795637))
+* add channel_types to EventHook ([381ce46](https://github.com/GetStream/getstream-go/commit/381ce46816e7c562ea9d1ecdd13322929c23271a))
+* add channels_match_member_names, messages_include_members to SearchAllRequest ([381ce46](https://github.com/GetStream/getstream-go/commit/381ce46816e7c562ea9d1ecdd13322929c23271a))
+* add cq_affected_by, cq_network_score to CallStatsParticipantSession ([e34bba5](https://github.com/GetStream/getstream-go/commit/e34bba5c4524817a7185f6d8c1d6cd772a57cee8))
+* add cq_affected_by, cq_network_score, cq_stable_pct to CallStatsParticipantCounts ([e34bba5](https://github.com/GetStream/getstream-go/commit/e34bba5c4524817a7185f6d8c1d6cd772a57cee8))
+* add cq_grade to CallStatsParticipantCounts ([72fff52](https://github.com/GetStream/getstream-go/commit/72fff5212471ada46cf71e52156a4cb5a03341c8))
+* add cq_grade to CallStatsParticipantSession ([72fff52](https://github.com/GetStream/getstream-go/commit/72fff5212471ada46cf71e52156a4cb5a03341c8))
+* add delivery_incident_windows, source_incident_windows, unstable_viewers_by_cause to BroadcastDailyRollup ([e34bba5](https://github.com/GetStream/getstream-go/commit/e34bba5c4524817a7185f6d8c1d6cd772a57cee8))
+* add delivery_incidents, grade_shares_by_connection_pct, grade_shares_by_watch_time_pct, source_incidents to Quality ([e34bba5](https://github.com/GetStream/getstream-go/commit/e34bba5c4524817a7185f6d8c1d6cd772a57cee8))
+* add failed_join_attempts, users_failed_to_join to CallStatsParticipantCounts ([1db5355](https://github.com/GetStream/getstream-go/commit/1db5355084d08669bb0ed589391f4a6749b9f382))
+* add hidden_ranges to ChannelRewoundEvent ([822e0a3](https://github.com/GetStream/getstream-go/commit/822e0a3c5c3f290f10f0cdc527c6ce64140baf1b))
+* add id_type to CreateDeviceRequest ([1db5355](https://github.com/GetStream/getstream-go/commit/1db5355084d08669bb0ed589391f4a6749b9f382))
+* add id_type to DeviceResponse ([1db5355](https://github.com/GetStream/getstream-go/commit/1db5355084d08669bb0ed589391f4a6749b9f382))
+* add message to TranscribeMessageResponse ([d19e1e2](https://github.com/GetStream/getstream-go/commit/d19e1e2d57f859b2f825938ddf130268512eeed9))
+* add old_messages_channel_type_rules to GetRetentionPolicyResponse ([822e0a3](https://github.com/GetStream/getstream-go/commit/822e0a3c5c3f290f10f0cdc527c6ce64140baf1b))
+* add quality_grade to CallStatsReportSummaryResponse ([72fff52](https://github.com/GetStream/getstream-go/commit/72fff5212471ada46cf71e52156a4cb5a03341c8))
+* add received_resolution to BroadcastDailyRollup ([10d4a0e](https://github.com/GetStream/getstream-go/commit/10d4a0e4cb91adb963a966cc9eed2827e07b34aa))
+* add received_resolution to BroadcastDigest ([10d4a0e](https://github.com/GetStream/getstream-go/commit/10d4a0e4cb91adb963a966cc9eed2827e07b34aa))
+* add RefreshGuest ([822e0a3](https://github.com/GetStream/getstream-go/commit/822e0a3c5c3f290f10f0cdc527c6ce64140baf1b))
+* add scheme to QualityScoreReport ([72fff52](https://github.com/GetStream/getstream-go/commit/72fff5212471ada46cf71e52156a4cb5a03341c8))
+* add unstable_pct to BroadcastSegment ([e34bba5](https://github.com/GetStream/getstream-go/commit/e34bba5c4524817a7185f6d8c1d6cd772a57cee8))
+* add unstable_pct to DeliveryZoneSegment ([e34bba5](https://github.com/GetStream/getstream-go/commit/e34bba5c4524817a7185f6d8c1d6cd772a57cee8))
+* add unstable_pct to TopBroadcast ([e34bba5](https://github.com/GetStream/getstream-go/commit/e34bba5c4524817a7185f6d8c1d6cd772a57cee8))
+* add unstable_tail to BroadcastDigest ([e34bba5](https://github.com/GetStream/getstream-go/commit/e34bba5c4524817a7185f6d8c1d6cd772a57cee8))
+* add user_id to DeleteActivity ([1db5355](https://github.com/GetStream/getstream-go/commit/1db5355084d08669bb0ed589391f4a6749b9f382))
+* add user_id to DeleteComment ([1db5355](https://github.com/GetStream/getstream-go/commit/1db5355084d08669bb0ed589391f4a6749b9f382))
+* add validation_errors to GetImportV2TaskResponse ([2f260fe](https://github.com/GetStream/getstream-go/commit/2f260fe78207e4139df1bcf44d7c95242e958013))
+* add validation_errors to ImportV2TaskItem ([2f260fe](https://github.com/GetStream/getstream-go/commit/2f260fe78207e4139df1bcf44d7c95242e958013))
+* add video to EncodingProfile ([e34bba5](https://github.com/GetStream/getstream-go/commit/e34bba5c4524817a7185f6d8c1d6cd772a57cee8))
+* add webhook event RetentionChannelsDeletedEvent ([822e0a3](https://github.com/GetStream/getstream-go/commit/822e0a3c5c3f290f10f0cdc527c6ce64140baf1b))
+
+
+### Bug Fixes
+
+* add the missing bytes import to client.go ([#331](https://github.com/GetStream/getstream-go/issues/331)) ([50bb872](https://github.com/GetStream/getstream-go/commit/50bb872f992a0a50bffb0aed68d15210528903bf))
+* **security:** cap response body reads with ErrResponseTooLarge ([#273](https://github.com/GetStream/getstream-go/issues/273)) ([4f05be7](https://github.com/GetStream/getstream-go/commit/4f05be721165f9600952b371cb325c4c66cda058))
+* **security:** custom claims cannot override the user ID in user tokens ([#275](https://github.com/GetStream/getstream-go/issues/275)) ([e05a814](https://github.com/GetStream/getstream-go/commit/e05a8148fb2fd6dcb9bb5580a814f3492a3cbee2))
+* **security:** never mint a non-expiring token for an explicit expiration ([#277](https://github.com/GetStream/getstream-go/issues/277)) ([81d38fe](https://github.com/GetStream/getstream-go/commit/81d38feaceee581da933ce568ec8edf272b80317))
+* **security:** scope and expire SRT ingest tokens ([#274](https://github.com/GetStream/getstream-go/issues/274)) ([3f151f3](https://github.com/GetStream/getstream-go/commit/3f151f314fbbe16a556bd4d59ca7624bd04a7f83))
+* **security:** scope workflow write permissions and guard Release PR body edits ([#271](https://github.com/GetStream/getstream-go/issues/271)) ([7591961](https://github.com/GetStream/getstream-go/commit/7591961f0601705d83bf391a28421eb5d0d1fe8e))
+
 ## [8.5.0](https://github.com/GetStream/getstream-go/compare/v8.4.0...v8.5.0) (2026-12-04)
 
 
