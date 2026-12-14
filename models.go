@@ -15011,7 +15011,7 @@ type SearchAllSectionError struct {
 type SearchAllUsersSection struct {
 	// Opaque cursor for the next page of this section, present only when more results exist. Pass it back under next.users with the same query
 	Next *string `json:"next,omitempty"`
-	// Users whose name or username starts with the query, in the same shape as the query users endpoint's results
+	// Users whose name starts with the query, in the same shape as the query users endpoint's results
 	Users   []FullUserResponse     `json:"users,omitempty"`
 	Error   *SearchAllSectionError `json:"error,omitempty"`
 	Warning *SearchAllWarning      `json:"warning,omitempty"`
