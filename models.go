@@ -8737,10 +8737,11 @@ type GroupedStatsResponse struct {
 }
 
 type HLSSettings struct {
-	AutoOn        bool            `json:"auto_on"`
-	Enabled       bool            `json:"enabled"`
-	QualityTracks []string        `json:"quality_tracks"`
-	Layout        *LayoutSettings `json:"layout,omitempty"`
+	AutoOn          bool            `json:"auto_on"`
+	Enabled         bool            `json:"enabled"`
+	QualityTracks   []string        `json:"quality_tracks"`
+	FollowRecording *bool           `json:"follow_recording,omitempty"`
+	Layout          *LayoutSettings `json:"layout,omitempty"`
 }
 
 type HLSSettingsRequest struct {
@@ -8749,16 +8750,20 @@ type HLSSettingsRequest struct {
 	// Whether HLS broadcasting should start automatically
 	AutoOn *bool `json:"auto_on,omitempty"`
 	// Whether HLS broadcasting is enabled
-	Enabled *bool                  `json:"enabled,omitempty"`
-	Layout  *LayoutSettingsRequest `json:"layout,omitempty"`
+	Enabled *bool `json:"enabled,omitempty"`
+	// Whether HLS is the live version of the composite recording. When true, HLS renders with the recording's layout, starts and stops with the recording (a recording started in backstage starts HLS at go live), and cannot be started or stopped on its own. Requires auto_on false, broadcasting and HLS enabled, a video recording that is not disabled, and the highest quality track matching the recording quality
+	FollowRecording *bool                  `json:"follow_recording,omitempty"`
+	Layout          *LayoutSettingsRequest `json:"layout,omitempty"`
 }
 
 // HLSSettings is the payload for HLS settings
 type HLSSettingsResponse struct {
-	AutoOn        bool                   `json:"auto_on"`
-	Enabled       bool                   `json:"enabled"`
-	QualityTracks []string               `json:"quality_tracks"`
-	Layout        LayoutSettingsResponse `json:"layout"`
+	AutoOn  bool `json:"auto_on"`
+	Enabled bool `json:"enabled"`
+	// Whether HLS is the live version of the composite recording: it renders with the recording's layout and starts and stops with the recording
+	FollowRecording bool                   `json:"follow_recording"`
+	QualityTracks   []string               `json:"quality_tracks"`
+	Layout          LayoutSettingsResponse `json:"layout"`
 }
 
 type HarmConfig struct {

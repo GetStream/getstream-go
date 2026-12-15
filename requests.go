@@ -751,6 +751,7 @@ type DeleteMessageRequest struct {
 	Hard        *bool   `json:"-" query:"hard"`
 	DeletedBy   *string `json:"-" query:"deleted_by"`
 	DeleteForMe *bool   `json:"-" query:"delete_for_me"`
+	UnlessRead  *bool   `json:"-" query:"unless_read"`
 }
 type GetMessageRequest struct {
 	ShowDeletedMessage *bool `json:"-" query:"show_deleted_message"`
