@@ -3099,6 +3099,38 @@ type MuteRequest struct {
 	// User request object
 	User *UserRequest `json:"user,omitempty"`
 }
+type QueryNoraInsightsRequest struct {
+	// Only cards of this detector kind, such as user_finding, suggestion or category_spike. Do not set this together with kinds
+	Kind *string `json:"kind,omitempty"`
+	// How many cards to return, 0 to 100. Defaults to 25
+	Limit *int `json:"limit,omitempty"`
+	// Cursor for the next page
+	Next *string `json:"next,omitempty"`
+	// Cursor for the previous page
+	Prev *string `json:"prev,omitempty"`
+	// Only these insight IDs, within this app and the enabled detector kinds
+	Ids *[]string `json:"ids,omitempty"`
+	// Only cards of these detector kinds. Do not set this together with kind
+	Kinds *[]string `json:"kinds,omitempty"`
+	// Only cards in these statuses: open, dismissed, applied, resolved
+	Status *[]string `json:"status,omitempty"`
+}
+type BulkDismissNoraInsightsRequest struct {
+	// Insight card ids, at most 100
+	Ids []string `json:"ids"`
+	// Never reopen these cards
+	NeverAgain *bool `json:"never_again,omitempty"`
+	// Why the cards were dismissed, up to 500 characters. Nora reads it before writing a similar card
+	Reason *string `json:"reason,omitempty"`
+}
+type MarkNoraInsightAppliedRequest struct {
+}
+type DismissNoraInsightRequest struct {
+	// Never reopen this card
+	NeverAgain *bool `json:"never_again,omitempty"`
+	// Why the card was dismissed, up to 500 characters. Nora reads it before writing a similar card
+	Reason *string `json:"reason,omitempty"`
+}
 type GetPolicyTestRunRequest struct {
 }
 type ListPolicyTestSetsRequest struct {
