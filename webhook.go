@@ -179,6 +179,7 @@ const (
 	EventTypeModerationFlagged                  = "moderation.flagged"
 	EventTypeModerationImageAnalysisComplete    = "moderation.image_analysis.complete"
 	EventTypeModerationMarkReviewed             = "moderation.mark_reviewed"
+	EventTypeModerationNoraInsight              = "moderation.nora_insight"
 	EventTypeModerationTextAnalysisComplete     = "moderation.text_analysis.complete"
 	EventTypeModerationCheckCompleted           = "moderation_check.completed"
 	EventTypeModerationRuleTriggered            = "moderation_rule.triggered"
@@ -632,6 +633,8 @@ func ParseWebhookEvent(rawEvent []byte) (WebhookEvent, error) {
 		event = new(ModerationImageAnalysisCompleteEvent)
 	case "moderation.mark_reviewed":
 		event = new(ModerationMarkReviewedEvent)
+	case "moderation.nora_insight":
+		event = new(NoraInsightEvent)
 	case "moderation.text_analysis.complete":
 		event = new(ModerationTextAnalysisCompleteEvent)
 	case "moderation_check.completed":

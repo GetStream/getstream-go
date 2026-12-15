@@ -239,6 +239,7 @@ func TestParseWebhookEvent(t *testing.T) {
 		{"parse moderation.flagged", []byte(`{"type":"moderation.flagged"}`), "moderation.flagged", false},
 		{"parse moderation.image_analysis.complete", []byte(`{"type":"moderation.image_analysis.complete"}`), "moderation.image_analysis.complete", false},
 		{"parse moderation.mark_reviewed", []byte(`{"type":"moderation.mark_reviewed"}`), "moderation.mark_reviewed", false},
+		{"parse moderation.nora_insight", []byte(`{"type":"moderation.nora_insight"}`), "moderation.nora_insight", false},
 		{"parse moderation.text_analysis.complete", []byte(`{"type":"moderation.text_analysis.complete"}`), "moderation.text_analysis.complete", false},
 		{"parse moderation_check.completed", []byte(`{"type":"moderation_check.completed"}`), "moderation_check.completed", false},
 		{"parse moderation_rule.triggered", []byte(`{"type":"moderation_rule.triggered"}`), "moderation_rule.triggered", false},

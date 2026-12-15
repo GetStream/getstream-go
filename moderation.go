@@ -355,6 +355,40 @@ func (c *ModerationClient) Mute(ctx context.Context, request *MuteRequest) (*Str
 	return res, err
 }
 
+// List Nora's insight cards for this app, newest created first. Filter with kind or kinds. available_kinds is every insight type the app can filter to, apart from user findings
+func (c *ModerationClient) QueryNoraInsights(ctx context.Context, request *QueryNoraInsightsRequest) (*StreamResponse[QueryNoraInsightsResponse], error) {
+	var result QueryNoraInsightsResponse
+	res, err := MakeRequest[QueryNoraInsightsRequest, QueryNoraInsightsResponse](c.client, ctx, "POST", "/api/v2/moderation/nora/insights", nil, request, &result, nil)
+	return res, err
+}
+
+// Dismiss up to 100 open Nora insight cards. Cards that are missing, already closed, or of a kind this app cannot see are left as they are
+func (c *ModerationClient) BulkDismissNoraInsights(ctx context.Context, request *BulkDismissNoraInsightsRequest) (*StreamResponse[BulkDismissNoraInsightsResponse], error) {
+	var result BulkDismissNoraInsightsResponse
+	res, err := MakeRequest[BulkDismissNoraInsightsRequest, BulkDismissNoraInsightsResponse](c.client, ctx, "POST", "/api/v2/moderation/nora/insights/dismiss", nil, request, &result, nil)
+	return res, err
+}
+
+// Mark one of Nora's insight cards as done. It reopens only when new evidence after this crosses the bar again
+func (c *ModerationClient) MarkNoraInsightApplied(ctx context.Context, id string, request *MarkNoraInsightAppliedRequest) (*StreamResponse[NoraInsightCardResponse], error) {
+	var result NoraInsightCardResponse
+	pathParams := map[string]string{
+		"id": id,
+	}
+	res, err := MakeRequest[any, NoraInsightCardResponse](c.client, ctx, "POST", "/api/v2/moderation/nora/insights/{id}/applied", nil, nil, &result, pathParams)
+	return res, err
+}
+
+// Dismiss one of Nora's insight cards. A dismissed card reopens only at twice its evidence, and never with never_again
+func (c *ModerationClient) DismissNoraInsight(ctx context.Context, id string, request *DismissNoraInsightRequest) (*StreamResponse[NoraInsightCardResponse], error) {
+	var result NoraInsightCardResponse
+	pathParams := map[string]string{
+		"id": id,
+	}
+	res, err := MakeRequest[DismissNoraInsightRequest, NoraInsightCardResponse](c.client, ctx, "POST", "/api/v2/moderation/nora/insights/{id}/dismiss", nil, request, &result, pathParams)
+	return res, err
+}
+
 func (c *ModerationClient) GetPolicyTestRun(ctx context.Context, id string, request *GetPolicyTestRunRequest) (*StreamResponse[PolicyTestRunResponse], error) {
 	var result PolicyTestRunResponse
 	pathParams := map[string]string{
