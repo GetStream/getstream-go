@@ -708,6 +708,20 @@ type QueryDraftsRequest struct {
 	// User request object
 	User *UserRequest `json:"user,omitempty"`
 }
+type ExportMessagesRequest struct {
+	// Start of the export window (inclusive)
+	Since Timestamp `json:"since"`
+	// End of the export window (exclusive)
+	Until Timestamp `json:"until"`
+	// Set if deleted message text should be cleared
+	ClearDeletedMessageText *bool `json:"clear_deleted_message_text,omitempty"`
+	// Set if you want to include messages of deleted channels
+	IncludeSoftDeletedChannels *bool `json:"include_soft_deleted_channels,omitempty"`
+	// Set if you want to include messages hidden by channel truncation
+	IncludeTruncatedMessages *bool `json:"include_truncated_messages,omitempty"`
+	// Subset of message columns to include (defaults to a standard set)
+	IncludeFields *[]string `json:"include_fields,omitempty"`
+}
 type ExportChannelsRequest struct {
 	// Export options for channels
 	Channels []ChannelExport `json:"channels"`
@@ -751,6 +765,7 @@ type DeleteMessageRequest struct {
 	Hard        *bool   `json:"-" query:"hard"`
 	DeletedBy   *string `json:"-" query:"deleted_by"`
 	DeleteForMe *bool   `json:"-" query:"delete_for_me"`
+	UnlessRead  *bool   `json:"-" query:"unless_read"`
 }
 type GetMessageRequest struct {
 	ShowDeletedMessage *bool `json:"-" query:"show_deleted_message"`
@@ -3098,6 +3113,38 @@ type MuteRequest struct {
 	// User request object
 	User *UserRequest `json:"user,omitempty"`
 }
+type QueryNoraInsightsRequest struct {
+	// Only cards of this detector kind, such as user_finding, suggestion or category_spike. Do not set this together with kinds
+	Kind *string `json:"kind,omitempty"`
+	// How many cards to return, 0 to 100. Defaults to 25
+	Limit *int `json:"limit,omitempty"`
+	// Cursor for the next page
+	Next *string `json:"next,omitempty"`
+	// Cursor for the previous page
+	Prev *string `json:"prev,omitempty"`
+	// Only these insight IDs, within this app and the enabled detector kinds
+	Ids *[]string `json:"ids,omitempty"`
+	// Only cards of these detector kinds. Do not set this together with kind
+	Kinds *[]string `json:"kinds,omitempty"`
+	// Only cards in these statuses: open, dismissed, applied, resolved
+	Status *[]string `json:"status,omitempty"`
+}
+type BulkDismissNoraInsightsRequest struct {
+	// Insight card ids, at most 100
+	Ids []string `json:"ids"`
+	// Never reopen these cards
+	NeverAgain *bool `json:"never_again,omitempty"`
+	// Why the cards were dismissed, up to 500 characters. Nora reads it before writing a similar card
+	Reason *string `json:"reason,omitempty"`
+}
+type MarkNoraInsightAppliedRequest struct {
+}
+type DismissNoraInsightRequest struct {
+	// Never reopen this card
+	NeverAgain *bool `json:"never_again,omitempty"`
+	// Why the card was dismissed, up to 500 characters. Nora reads it before writing a similar card
+	Reason *string `json:"reason,omitempty"`
+}
 type GetPolicyTestRunRequest struct {
 }
 type ListPolicyTestSetsRequest struct {
@@ -3299,6 +3346,7 @@ type UnbanRequest struct {
 	RemoveFutureChannelsBan *bool   `json:"-" query:"remove_future_channels_ban"`
 	ChannelType             *string `json:"-" query:"channel_type"`
 	FeedFid                 *string `json:"-" query:"feed_fid"`
+	Reason                  *string `json:"-" query:"reason"`
 	// ID of the user performing the unban Deprecated: not used by the unban flow
 	// Deprecated: this field is deprecated.
 	UnbannedByID *string `json:"unbanned_by_id,omitempty"`

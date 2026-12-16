@@ -2,6 +2,41 @@
 
 All notable changes to this project will be documented in this file. Releases are automated by [release-please](https://github.com/googleapis/release-please); see [Conventional Commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [8.7.0](https://github.com/GetStream/getstream-go/compare/v8.6.0...v8.7.0) (2026-12-16)
+
+
+### Features
+
+* add agent_review to LabelResultResponse ([9283d36](https://github.com/GetStream/getstream-go/commit/9283d36415e72fd95852015f1fbaaba53dcfd362))
+* add BulkDismissNoraInsights ([9283d36](https://github.com/GetStream/getstream-go/commit/9283d36415e72fd95852015f1fbaaba53dcfd362))
+* add clean, failed, false_positive, missed_harm, possible_false_negatives, review_agreement, skipped, tasks, uncertain, violation to GetAgentReviewStatusResponse ([9283d36](https://github.com/GetStream/getstream-go/commit/9283d36415e72fd95852015f1fbaaba53dcfd362))
+* add collection_refs to DraftPayloadResponse ([3b18641](https://github.com/GetStream/getstream-go/commit/3b1864184496aae4f534662d91e3d5884d2f30a5))
+* add collection_refs to MessageRequest ([3b18641](https://github.com/GetStream/getstream-go/commit/3b1864184496aae4f534662d91e3d5884d2f30a5))
+* add collection_refs to ScheduledMessageContentResponse ([3b18641](https://github.com/GetStream/getstream-go/commit/3b1864184496aae4f534662d91e3d5884d2f30a5))
+* add collection_refs, collections to ChatMessageResponse ([3b18641](https://github.com/GetStream/getstream-go/commit/3b1864184496aae4f534662d91e3d5884d2f30a5))
+* add collection_refs, collections to MessageResponse ([3b18641](https://github.com/GetStream/getstream-go/commit/3b1864184496aae4f534662d91e3d5884d2f30a5))
+* add collection_refs, collections to MessageWithChannelResponse ([3b18641](https://github.com/GetStream/getstream-go/commit/3b1864184496aae4f534662d91e3d5884d2f30a5))
+* add collection_refs, collections to SearchResultMessage ([3b18641](https://github.com/GetStream/getstream-go/commit/3b1864184496aae4f534662d91e3d5884d2f30a5))
+* add config, daily_limit, insights_available, policies, tasks to AgentReviewSettingsPayload ([9283d36](https://github.com/GetStream/getstream-go/commit/9283d36415e72fd95852015f1fbaaba53dcfd362))
+* add DismissNoraInsight ([9283d36](https://github.com/GetStream/getstream-go/commit/9283d36415e72fd95852015f1fbaaba53dcfd362))
+* add estimated_listening_quality, estimated_mouth_to_ear_ms, listening_no_audio_seconds, listening_streams to CallStatsParticipantSession ([e0818e5](https://github.com/GetStream/getstream-go/commit/e0818e5bbfff88b0d2ef81d2933e49676a2b46b2))
+* add estimated_listening_quality, listening_quality_below_fair_pct, listening_quality_below_fair_users, listening_quality_users to CallStatsParticipantCounts ([e0818e5](https://github.com/GetStream/getstream-go/commit/e0818e5bbfff88b0d2ef81d2933e49676a2b46b2))
+* add ExportMessages ([a52bafc](https://github.com/GetStream/getstream-go/commit/a52bafc6275e613a74e675230141279bacd330cc))
+* add follow_recording to HLSSettings ([1a293a3](https://github.com/GetStream/getstream-go/commit/1a293a357e376a09751de583bf999b7a0ab191e2))
+* add follow_recording to HLSSettingsRequest ([1a293a3](https://github.com/GetStream/getstream-go/commit/1a293a357e376a09751de583bf999b7a0ab191e2))
+* add follow_recording to HLSSettingsResponse ([1a293a3](https://github.com/GetStream/getstream-go/commit/1a293a357e376a09751de583bf999b7a0ab191e2))
+* add full_context, moderator_agreement, moderator_verdict_agreement, outcome, skip_details, skip_reason, verdict to AgentReviewSummaryResponse ([9283d36](https://github.com/GetStream/getstream-go/commit/9283d36415e72fd95852015f1fbaaba53dcfd362))
+* add full_context, moderator_agreement, moderator_verdict_agreement, outcome, skip_details, verdict to AgentReviewResponse ([9283d36](https://github.com/GetStream/getstream-go/commit/9283d36415e72fd95852015f1fbaaba53dcfd362))
+* add MarkNoraInsightApplied ([9283d36](https://github.com/GetStream/getstream-go/commit/9283d36415e72fd95852015f1fbaaba53dcfd362))
+* add nora_verdict to AgentFeedbackResponse ([9283d36](https://github.com/GetStream/getstream-go/commit/9283d36415e72fd95852015f1fbaaba53dcfd362))
+* add nora_verdict to SubmitAgentFeedbackResponse ([9283d36](https://github.com/GetStream/getstream-go/commit/9283d36415e72fd95852015f1fbaaba53dcfd362))
+* add QueryNoraInsights ([9283d36](https://github.com/GetStream/getstream-go/commit/9283d36415e72fd95852015f1fbaaba53dcfd362))
+* add reason to Unban ([3b18641](https://github.com/GetStream/getstream-go/commit/3b1864184496aae4f534662d91e3d5884d2f30a5))
+* add review_context to ModerationFlagResponse ([9283d36](https://github.com/GetStream/getstream-go/commit/9283d36415e72fd95852015f1fbaaba53dcfd362))
+* add unless_read to DeleteMessage ([1a293a3](https://github.com/GetStream/getstream-go/commit/1a293a357e376a09751de583bf999b7a0ab191e2))
+* add webhook event AsyncExportMessagesSuccessEvent ([a52bafc](https://github.com/GetStream/getstream-go/commit/a52bafc6275e613a74e675230141279bacd330cc))
+* add webhook event NoraInsightEvent ([9283d36](https://github.com/GetStream/getstream-go/commit/9283d36415e72fd95852015f1fbaaba53dcfd362))
+
 ## [8.6.0](https://github.com/GetStream/getstream-go/compare/v8.5.0...v8.6.0) (2026-12-14)
 
 
