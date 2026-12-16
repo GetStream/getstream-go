@@ -4797,23 +4797,25 @@ type ChatMessageResponse struct {
 	ReactionCounts       map[string]int         `json:"reaction_counts"`
 	ReactionScores       map[string]int         `json:"reaction_scores"`
 	// User response object
-	User                 UserResponse          `json:"user"`
-	Command              *string               `json:"command,omitempty"`
-	DeletedAt            *Timestamp            `json:"deleted_at,omitempty"`
-	DeletedForMe         *bool                 `json:"deleted_for_me,omitempty"`
-	MessageTextUpdatedAt *Timestamp            `json:"message_text_updated_at,omitempty"`
-	Mml                  *string               `json:"mml,omitempty"`
-	ParentID             *string               `json:"parent_id,omitempty"`
-	PinExpires           *Timestamp            `json:"pin_expires,omitempty"`
-	PinnedAt             *Timestamp            `json:"pinned_at,omitempty"`
-	PollID               *string               `json:"poll_id,omitempty"`
-	QuotedMessageID      *string               `json:"quoted_message_id,omitempty"`
-	ShowInChannel        *bool                 `json:"show_in_channel,omitempty"`
-	MentionedGroupIds    []string              `json:"mentioned_group_ids,omitempty"`
-	MentionedGroups      []UserGroupResponse   `json:"mentioned_groups,omitempty"`
-	MentionedRoles       []string              `json:"mentioned_roles,omitempty"`
-	OwnMarks             []ChatOwnMarkResponse `json:"own_marks,omitempty"`
-	ThreadParticipants   []UserResponse        `json:"thread_participants,omitempty"`
+	User                 UserResponse                          `json:"user"`
+	Command              *string                               `json:"command,omitempty"`
+	DeletedAt            *Timestamp                            `json:"deleted_at,omitempty"`
+	DeletedForMe         *bool                                 `json:"deleted_for_me,omitempty"`
+	MessageTextUpdatedAt *Timestamp                            `json:"message_text_updated_at,omitempty"`
+	Mml                  *string                               `json:"mml,omitempty"`
+	ParentID             *string                               `json:"parent_id,omitempty"`
+	PinExpires           *Timestamp                            `json:"pin_expires,omitempty"`
+	PinnedAt             *Timestamp                            `json:"pinned_at,omitempty"`
+	PollID               *string                               `json:"poll_id,omitempty"`
+	QuotedMessageID      *string                               `json:"quoted_message_id,omitempty"`
+	ShowInChannel        *bool                                 `json:"show_in_channel,omitempty"`
+	CollectionRefs       []string                              `json:"collection_refs,omitempty"`
+	MentionedGroupIds    []string                              `json:"mentioned_group_ids,omitempty"`
+	MentionedGroups      []UserGroupResponse                   `json:"mentioned_groups,omitempty"`
+	MentionedRoles       []string                              `json:"mentioned_roles,omitempty"`
+	OwnMarks             []ChatOwnMarkResponse                 `json:"own_marks,omitempty"`
+	ThreadParticipants   []UserResponse                        `json:"thread_participants,omitempty"`
+	Collections          map[string]EnrichedCollectionResponse `json:"collections,omitempty"`
 	// User response object
 	DeletedBy   *UserResponse                     `json:"deleted_by,omitempty"`
 	Draft       *ChatDraftResponse                `json:"draft,omitempty"`
@@ -6444,6 +6446,8 @@ type DraftPayloadResponse struct {
 	Type *string `json:"type,omitempty"`
 	// Array of message attachments
 	Attachments []Attachment `json:"attachments,omitempty"`
+	// Feeds collections this message references, as name:id
+	CollectionRefs []string `json:"collection_refs,omitempty"`
 	// List of mentioned users
 	MentionedUsers []UserResponse `json:"mentioned_users,omitempty"`
 }
@@ -10477,6 +10481,8 @@ type MessageRequest struct {
 	Type *string `json:"type,omitempty"`
 	// Array of message attachments
 	Attachments []Attachment `json:"attachments,omitempty"`
+	// Feeds collections this message references, as name:id. Each is returned with its current data in the message's collections when the message is read. Max 10
+	CollectionRefs []string `json:"collection_refs,omitempty"`
 	// List of user group IDs to mention. Group members who are also channel members will receive push notifications. Max 10 groups
 	MentionedGroupIds []string `json:"mentioned_group_ids,omitempty"`
 	MentionedRoles    []string `json:"mentioned_roles,omitempty"`
@@ -10555,6 +10561,8 @@ type MessageResponse struct {
 	QuotedMessageID *string `json:"quoted_message_id,omitempty"`
 	// Whether thread reply should be shown in the channel as well
 	ShowInChannel *bool `json:"show_in_channel,omitempty"`
+	// Feeds collections this message references, as name:id
+	CollectionRefs []string `json:"collection_refs,omitempty"`
 	// List of user group IDs mentioned in the message. Group members who are also channel members will receive push notifications based on their push preferences. Max 10 groups
 	MentionedGroupIds []string `json:"mentioned_group_ids,omitempty"`
 	// List of mentioned user group objects.
@@ -10565,7 +10573,9 @@ type MessageResponse struct {
 	OwnMarks []OwnMarkResponse `json:"own_marks,omitempty"`
 	// List of users who participate in thread
 	ThreadParticipants []UserResponse `json:"thread_participants,omitempty"`
-	Draft              *DraftResponse `json:"draft,omitempty"`
+	// The collections in collection_refs with their current data, keyed by reference. A reference that does not resolve has status notfound
+	Collections map[string]EnrichedCollectionResponse `json:"collections,omitempty"`
+	Draft       *DraftResponse                        `json:"draft,omitempty"`
 	// Object with translations. Key `language` contains the original language key. Other keys contain translations
 	I18n map[string]string `json:"i18n,omitempty"`
 	// Contains image moderation information
@@ -10789,6 +10799,8 @@ type MessageWithChannelResponse struct {
 	QuotedMessageID *string `json:"quoted_message_id,omitempty"`
 	// Whether thread reply should be shown in the channel as well
 	ShowInChannel *bool `json:"show_in_channel,omitempty"`
+	// Feeds collections this message references, as name:id
+	CollectionRefs []string `json:"collection_refs,omitempty"`
 	// List of user group IDs mentioned in the message. Group members who are also channel members will receive push notifications based on their push preferences. Max 10 groups
 	MentionedGroupIds []string `json:"mentioned_group_ids,omitempty"`
 	// List of mentioned user group objects.
@@ -10799,6 +10811,8 @@ type MessageWithChannelResponse struct {
 	OwnMarks []OwnMarkResponse `json:"own_marks,omitempty"`
 	// List of users who participate in thread
 	ThreadParticipants []UserResponse `json:"thread_participants,omitempty"`
+	// The collections in collection_refs with their current data, keyed by reference. A reference that does not resolve has status notfound
+	Collections map[string]EnrichedCollectionResponse `json:"collections,omitempty"`
 	// User response object
 	DeletedBy *UserResponse  `json:"deleted_by,omitempty"`
 	Draft     *DraftResponse `json:"draft,omitempty"`
@@ -15203,6 +15217,8 @@ type ScheduledMessageContentResponse struct {
 	Type *string `json:"type,omitempty"`
 	// Array of message attachments
 	Attachments []Attachment `json:"attachments,omitempty"`
+	// Feeds collections this message references, as name:id
+	CollectionRefs []string `json:"collection_refs,omitempty"`
 	// IDs of the user groups mentioned in the message
 	MentionedGroupIds []string `json:"mentioned_group_ids,omitempty"`
 	// Roles mentioned in the message
@@ -15501,6 +15517,7 @@ type SearchResultMessage struct {
 	PollID               *string             `json:"poll_id,omitempty"`
 	QuotedMessageID      *string             `json:"quoted_message_id,omitempty"`
 	ShowInChannel        *bool               `json:"show_in_channel,omitempty"`
+	CollectionRefs       []string            `json:"collection_refs,omitempty"`
 	MentionedGroupIds    []string            `json:"mentioned_group_ids,omitempty"`
 	MentionedGroups      []UserGroupResponse `json:"mentioned_groups,omitempty"`
 	MentionedRoles       []string            `json:"mentioned_roles,omitempty"`
@@ -15508,6 +15525,7 @@ type SearchResultMessage struct {
 	ThreadParticipants   []UserResponse      `json:"thread_participants,omitempty"`
 	// Represents channel in chat
 	Channel                 *ChannelResponse                        `json:"channel,omitempty"`
+	Collections             map[string]EnrichedCollectionResponse   `json:"collections,omitempty"`
 	Draft                   *DraftResponse                          `json:"draft,omitempty"`
 	I18n                    map[string]string                       `json:"i18n,omitempty"`
 	ImageLabels             map[string][]string                     `json:"image_labels,omitempty"`
