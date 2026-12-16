@@ -708,6 +708,20 @@ type QueryDraftsRequest struct {
 	// User request object
 	User *UserRequest `json:"user,omitempty"`
 }
+type ExportMessagesRequest struct {
+	// Start of the export window (inclusive)
+	Since Timestamp `json:"since"`
+	// End of the export window (exclusive)
+	Until Timestamp `json:"until"`
+	// Set if deleted message text should be cleared
+	ClearDeletedMessageText *bool `json:"clear_deleted_message_text,omitempty"`
+	// Set if you want to include messages of deleted channels
+	IncludeSoftDeletedChannels *bool `json:"include_soft_deleted_channels,omitempty"`
+	// Set if you want to include messages hidden by channel truncation
+	IncludeTruncatedMessages *bool `json:"include_truncated_messages,omitempty"`
+	// Subset of message columns to include (defaults to a standard set)
+	IncludeFields *[]string `json:"include_fields,omitempty"`
+}
 type ExportChannelsRequest struct {
 	// Export options for channels
 	Channels []ChannelExport `json:"channels"`

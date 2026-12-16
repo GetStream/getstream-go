@@ -166,6 +166,8 @@ func TestParseWebhookEvent(t *testing.T) {
 		{"parse export.channels.success", []byte(`{"type":"export.channels.success"}`), "export.channels.success", false},
 		{"parse export.label_results.error", []byte(`{"type":"export.label_results.error"}`), "export.label_results.error", false},
 		{"parse export.label_results.success", []byte(`{"type":"export.label_results.success"}`), "export.label_results.success", false},
+		{"parse export.messages.error", []byte(`{"type":"export.messages.error"}`), "export.messages.error", false},
+		{"parse export.messages.success", []byte(`{"type":"export.messages.success"}`), "export.messages.success", false},
 		{"parse export.moderation_logs.error", []byte(`{"type":"export.moderation_logs.error"}`), "export.moderation_logs.error", false},
 		{"parse export.moderation_logs.success", []byte(`{"type":"export.moderation_logs.success"}`), "export.moderation_logs.success", false},
 		{"parse export.review_queue.error", []byte(`{"type":"export.review_queue.error"}`), "export.review_queue.error", false},
