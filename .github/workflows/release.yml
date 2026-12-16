@@ -210,7 +210,7 @@ jobs:
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ -z "$SLACK_WEBHOOK_URL" ]; then echo "SLACK_WEBHOOK_URL is not set, so nothing is posted"; exit 0; fi
-          jq -n --arg text "<!subteam^S0CE4DYJ9SA> getstream-go is waiting for release approval. <$RUN|Approve>" '{text: $text}' | curl -fsS -X POST -H 'Content-Type: application/json' --data @- "$SLACK_WEBHOOK_URL"
+          jq -n --arg text "🔔 <!subteam^S0CE4DYJ9SA> getstream-go is waiting for release approval. <$RUN|Workflow run>" '{text: $text}' | curl -fsS -X POST -H 'Content-Type: application/json' --data @- "$SLACK_WEBHOOK_URL"
 
   # Irreversible half.
   release:
