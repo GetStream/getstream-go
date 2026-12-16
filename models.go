@@ -3203,6 +3203,17 @@ type CallStateResponseFields struct {
 	Call CallResponse `json:"call"`
 }
 
+// Estimated listening quality of one received audio stream.
+type CallStatsListeningStream struct {
+	Ssrc int `json:"ssrc"`
+	// Estimated listening quality of this stream alone, 1-5. It covers the network and the receiver's jitter buffer only, not echo, noise, the microphone, the device or the delay.
+	EstimatedListeningQuality *float64 `json:"estimated_listening_quality,omitempty"`
+	// Estimated mouth-to-ear delay of this stream in milliseconds, when the publisher's round trip time is known.
+	EstimatedMouthToEarMs *int `json:"estimated_mouth_to_ear_ms,omitempty"`
+	// The session that published the stream, when known.
+	PublisherUserSessionID *string `json:"publisher_user_session_id,omitempty"`
+}
+
 type CallStatsLocation struct {
 	AccuracyRadiusMeters *int     `json:"accuracy_radius_meters,omitempty"`
 	City                 *string  `json:"city,omitempty"`
@@ -3260,22 +3271,30 @@ type CallStatsParticipant struct {
 }
 
 type CallStatsParticipantCounts struct {
-	LiveSessions             int      `json:"live_sessions"`
-	Participants             int      `json:"participants"`
-	PeakConcurrentSessions   int      `json:"peak_concurrent_sessions"`
-	PeakConcurrentUsers      int      `json:"peak_concurrent_users"`
-	Publishers               int      `json:"publishers"`
-	Sessions                 int      `json:"sessions"`
-	SfusUsed                 int      `json:"sfus_used"`
-	AverageJitterMs          *int     `json:"average_jitter_ms,omitempty"`
-	AverageLatencyMs         *int     `json:"average_latency_ms,omitempty"`
-	AvgUserRating            *float64 `json:"avg_user_rating,omitempty"`
-	CallEventCount           *int     `json:"call_event_count,omitempty"`
-	CqGrade                  *string  `json:"cq_grade,omitempty"`
-	CqNetworkScore           *int     `json:"cq_network_score,omitempty"`
-	CqScore                  *int     `json:"cq_score,omitempty"`
-	CqStablePct              *int     `json:"cq_stable_pct,omitempty"`
-	FailedJoinAttempts       *int     `json:"failed_join_attempts,omitempty"`
+	LiveSessions           int      `json:"live_sessions"`
+	Participants           int      `json:"participants"`
+	PeakConcurrentSessions int      `json:"peak_concurrent_sessions"`
+	PeakConcurrentUsers    int      `json:"peak_concurrent_users"`
+	Publishers             int      `json:"publishers"`
+	Sessions               int      `json:"sessions"`
+	SfusUsed               int      `json:"sfus_used"`
+	AverageJitterMs        *int     `json:"average_jitter_ms,omitempty"`
+	AverageLatencyMs       *int     `json:"average_latency_ms,omitempty"`
+	AvgUserRating          *float64 `json:"avg_user_rating,omitempty"`
+	CallEventCount         *int     `json:"call_event_count,omitempty"`
+	CqGrade                *string  `json:"cq_grade,omitempty"`
+	CqNetworkScore         *int     `json:"cq_network_score,omitempty"`
+	CqScore                *int     `json:"cq_score,omitempty"`
+	CqStablePct            *int     `json:"cq_stable_pct,omitempty"`
+	// Listening-time-weighted mean of the users' estimated listening quality, 1-5. It covers the network and the receiver's jitter buffer only, not echo, noise, the microphone, the device or the delay.
+	EstimatedListeningQuality *float64 `json:"estimated_listening_quality,omitempty"`
+	FailedJoinAttempts        *int     `json:"failed_join_attempts,omitempty"`
+	// Share (0-100) of the scored listening time made of time without audio, plus the received audio of users whose received audio as a whole was estimated below fair (3.6). It is not the share of time in which audio was below fair: a user whose audio was estimated fair or better overall adds only their time without audio.
+	ListeningQualityBelowFairPct *int `json:"listening_quality_below_fair_pct,omitempty"`
+	// Number of users whose estimated listening quality was below fair (3.6).
+	ListeningQualityBelowFairUsers *int `json:"listening_quality_below_fair_users,omitempty"`
+	// Number of users with an estimated listening quality.
+	ListeningQualityUsers    *int     `json:"listening_quality_users,omitempty"`
 	MaxFreezesDurationMs     *int     `json:"max_freezes_duration_ms,omitempty"`
 	MinUserRating            *int     `json:"min_user_rating,omitempty"`
 	TotalParticipantDuration *int     `json:"total_participant_duration,omitempty"`
@@ -3296,19 +3315,27 @@ type CallStatsParticipantSession struct {
 	CurrentSfu              *string             `json:"current_sfu,omitempty"`
 	DistanceToSfuKilometers *float64            `json:"distance_to_sfu_kilometers,omitempty"`
 	EndedAt                 *Timestamp          `json:"ended_at,omitempty"`
-	FreezesDurationMs       *int                `json:"freezes_duration_ms,omitempty"`
-	Ingress                 *string             `json:"ingress,omitempty"`
-	JitterMs                *int                `json:"jitter_ms,omitempty"`
-	LatencyMs               *int                `json:"latency_ms,omitempty"`
-	Os                      *string             `json:"os,omitempty"`
-	PublisherType           *string             `json:"publisher_type,omitempty"`
-	Sdk                     *string             `json:"sdk,omitempty"`
-	SdkVersion              *string             `json:"sdk_version,omitempty"`
-	StartedAt               *Timestamp          `json:"started_at,omitempty"`
-	UnifiedSessionID        *string             `json:"unified_session_id,omitempty"`
-	WebrtcVersion           *string             `json:"webrtc_version,omitempty"`
-	CqAffectedBy            []string            `json:"cq_affected_by,omitempty"`
-	Location                *CallStatsLocation  `json:"location,omitempty"`
+	// Estimated listening quality of the audio this session received, on the 1-5 MOS scale. An estimate from the client's received-audio statistics (concealment and jitter-buffer delay), calibrated against a perceptual reference; time in which the session should have received audio and got none scores 1. It covers the network and the receiver's jitter buffer only, not echo, noise, the microphone, the device or the delay. Missing with less than 10 s of received audio.
+	EstimatedListeningQuality *float64 `json:"estimated_listening_quality,omitempty"`
+	// Estimated delay from the publisher's microphone to this session's speaker, in milliseconds: half of each side's round trip to its SFU, the receiver's jitter-buffer delay and a fixed 30 ms. A lower bound: it leaves out the link between SFUs and the devices' own audio buffers.
+	EstimatedMouthToEarMs *int    `json:"estimated_mouth_to_ear_ms,omitempty"`
+	FreezesDurationMs     *int    `json:"freezes_duration_ms,omitempty"`
+	Ingress               *string `json:"ingress,omitempty"`
+	JitterMs              *int    `json:"jitter_ms,omitempty"`
+	LatencyMs             *int    `json:"latency_ms,omitempty"`
+	// Seconds in which the session should have received audio and got none, scored as 1 in estimated_listening_quality.
+	ListeningNoAudioSeconds *int       `json:"listening_no_audio_seconds,omitempty"`
+	Os                      *string    `json:"os,omitempty"`
+	PublisherType           *string    `json:"publisher_type,omitempty"`
+	Sdk                     *string    `json:"sdk,omitempty"`
+	SdkVersion              *string    `json:"sdk_version,omitempty"`
+	StartedAt               *Timestamp `json:"started_at,omitempty"`
+	UnifiedSessionID        *string    `json:"unified_session_id,omitempty"`
+	WebrtcVersion           *string    `json:"webrtc_version,omitempty"`
+	CqAffectedBy            []string   `json:"cq_affected_by,omitempty"`
+	// Estimated listening quality per received audio stream, after the session has left.
+	ListeningStreams []CallStatsListeningStream `json:"listening_streams,omitempty"`
+	Location         *CallStatsLocation         `json:"location,omitempty"`
 }
 
 // This event is sent when the insights report is ready
