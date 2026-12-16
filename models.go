@@ -922,6 +922,8 @@ type AgentFeedbackResponse struct {
 	UpdatedAt Timestamp `json:"updated_at"`
 	// Labels Nora matched on this review
 	Labels []string `json:"labels"`
+	// What Nora concluded about the item in the corrected review
+	NoraVerdict *string `json:"nora_verdict,omitempty"`
 }
 
 type AgentRecommendationPayload struct {
@@ -938,6 +940,14 @@ type AgentRecommendationResponse struct {
 	RecommendedAction string `json:"recommended_action"`
 }
 
+type AgentReviewAgreementResponse struct {
+	Agreed    int `json:"agreed"`
+	Disagreed int `json:"disagreed"`
+	Handled   int `json:"handled"`
+	Reversed  int `json:"reversed"`
+	Reviewed  int `json:"reviewed"`
+}
+
 type AgentReviewJudgmentResponse struct {
 	// Why the agent matched this label
 	Explanation *string `json:"explanation,omitempty"`
@@ -952,7 +962,7 @@ type AgentReviewJudgmentResponse struct {
 type AgentReviewResponse struct {
 	// True when the agent did not have the full context it needed
 	ContextIncomplete bool `json:"context_incomplete"`
-	// When this review was recorded
+	// When this review was queued
 	CreatedAt Timestamp `json:"created_at"`
 	// Lifecycle status of the review
 	Status string `json:"status"`
@@ -962,8 +972,16 @@ type AgentReviewResponse struct {
 	Confidence *float64 `json:"confidence,omitempty"`
 	// Whether the flag is supported, a likely false positive, or uncertain
 	FlagAssessment *string `json:"flag_assessment,omitempty"`
+	// True when Nora saw the full context of the item. Set once the review is done
+	FullContext *bool `json:"full_context,omitempty"`
 	// Model route that produced this review
 	ModelRoute *string `json:"model_route,omitempty"`
+	// Whether the moderator who acted after the review agreed with Nora. Absent until a moderator acts
+	ModeratorAgreement *string `json:"moderator_agreement,omitempty"`
+	// Whether the moderator’s decisive content action agrees with Nora’s verdict
+	ModeratorVerdictAgreement *string `json:"moderator_verdict_agreement,omitempty"`
+	// What Nora did on the item. closed means Nora marked it reviewed
+	Outcome *string `json:"outcome,omitempty"`
 	// Why Nora chose the recommended action
 	Reason *string `json:"reason,omitempty"`
 	// Action the agent recommends for the item
@@ -972,47 +990,105 @@ type AgentReviewResponse struct {
 	SkipReason *string `json:"skip_reason,omitempty"`
 	// Short summary of the review
 	Summary *string `json:"summary,omitempty"`
+	// What Nora concluded about the item. Set once the review is done
+	Verdict *string `json:"verdict,omitempty"`
 	// Per-label judgments, with the evidence the agent quoted
-	Judgments []AgentReviewJudgmentResponse `json:"judgments,omitempty"`
+	Judgments   []AgentReviewJudgmentResponse `json:"judgments,omitempty"`
+	SkipDetails *NoraSkipDetailsResponse      `json:"skip_details,omitempty"`
 	// Token usage reported for this review
 	Usage map[string]any `json:"usage,omitempty"`
 }
 
 // Settings for the moderation agent reviewer, which reviews moderation outcomes and proposes or applies an action.
 type AgentReviewSettingsPayload struct {
-	// The app's Accelerate agent config with role agent_moderator.
+	// Deprecated identifier kept for compatibility; it does not configure or enable Nora.
 	AgentConfigID *string `json:"agent_config_id,omitempty"`
-	// Minimum verdict confidence (0-1) for auto_act to apply an action. Defaults to 0.9.
+	// Deprecated: Update App rejects auto_act_min_confidence with HTTP 400. Use min_confidence only on a review_queue task with when_sure set to close.
+	// Deprecated: this field is deprecated.
 	AutoActMinConfidence *float64 `json:"auto_act_min_confidence,omitempty"`
 	// Days of the user's moderation history given to the agent. Defaults to 7, at most 30.
 	ContextDays *int `json:"context_days,omitempty"`
 	// Surrounding items given to the agent on each side of the reviewed one: chat messages, Feeds comments, or the author's other Feeds activities. Defaults to 20, at most 100.
 	ContextMessages *int `json:"context_messages,omitempty"`
-	// Turns the agent reviewer on. It only runs when agent_config_id is set too.
+	// The most reviews per app per UTC day, all tasks together, at most 10000000. Review queue items and call rule fires are reviewed first; label results get an hourly share of what is left. Defaults to 100000.
+	DailyLimit *int `json:"daily_limit,omitempty"`
+	// Read-only. Derived from organization access, configuration and enabled tasks. Set individual tasks to pause or resume them.
 	Enabled *bool `json:"enabled,omitempty"`
-	// Maximum reviews in flight for the app. Defaults to 10, at most 100.
+	// Read only, on effective_agent_review: whether insights are available to the app, so the insights task can be turned on.
+	InsightsAvailable *bool `json:"insights_available,omitempty"`
+	// Read-only Stream limit on concurrent reviews. Defaults to 10, at most 100.
 	MaxConcurrency *int `json:"max_concurrency,omitempty"`
-	// approve_first records the verdict for a moderator to approve; auto_act applies it when its confidence reaches auto_act_min_confidence; export_only changes nothing on the review queue and only exports each verdict for evaluation. Defaults to approve_first.
+	// Deprecated: Update App rejects mode with HTTP 400. Configure individual tasks instead.
+	// Deprecated: this field is deprecated.
 	Mode *string `json:"mode,omitempty"`
 	// Sends the images of the content under review to the agent, so it can judge them alongside the text. The agent config must run on a model that sees images. Defaults to false.
 	ReviewImages *bool `json:"review_images,omitempty"`
-	// Fraction (0-1) of checks reviewed with scope all_checks. Defaults to 1.
+	// Deprecated: Update App rejects sample_rate with HTTP 400. Omit it. Stream manages sampling.
+	// Deprecated: this field is deprecated.
 	SampleRate *float64 `json:"sample_rate,omitempty"`
-	// Which checks are reviewed: flagged ones only, or all_checks sampled by sample_rate. Defaults to flagged.
+	// Deprecated: Update App rejects scope with HTTP 400. Use tasks, policies and rule_ids instead.
+	// Deprecated: this field is deprecated.
 	Scope *string `json:"scope,omitempty"`
-	// Moderation rule IDs: only items flagged by one of these rules are reviewed, and items flagged only by other sources are left to moderators. Empty reviews every flagged item. Only used with scope flagged; at most 100.
+	// Policy keys whose review queue items, call rule fires and label results are reviewed, at most 50. Empty means every policy.
+	Policies []string `json:"policies,omitempty"`
+	// Moderation rule IDs of the app, of any rule type, whose flagged review queue items and call rule fires are reviewed, at most 100. Empty means every rule. Label results are not filtered by rule.
 	RuleIds []string `json:"rule_ids,omitempty"`
+	// What the agent reviewer does, at most one task per type. With no enabled review_queue task, review queue review is off.
+	Tasks  []AgentReviewTaskPayload `json:"tasks,omitempty"`
+	Config *NoraGuidancePayload     `json:"config,omitempty"`
 }
 
 type AgentReviewSummaryResponse struct {
 	// Verdict confidence from 0 to 1
 	Confidence float64 `json:"confidence"`
-	// pending, processing, done, failed, or skipped
+	// done, failed, or skipped
 	Status string `json:"status"`
 	// Whether the flag matches the content. Set once the review is done
 	FlagAssessment *string `json:"flag_assessment,omitempty"`
+	// True when Nora saw the full context of the item. Set once the review is done
+	FullContext *bool `json:"full_context,omitempty"`
+	// Whether the moderator who acted after the review agreed with Nora. Absent until a moderator acts
+	ModeratorAgreement *string `json:"moderator_agreement,omitempty"`
+	// Whether the moderator’s decisive content action agrees with Nora’s verdict
+	ModeratorVerdictAgreement *string `json:"moderator_verdict_agreement,omitempty"`
+	// What Nora did on the item. closed means Nora marked it reviewed
+	Outcome *string `json:"outcome,omitempty"`
 	// The action Nora recommends. Set once the review is done
 	RecommendedAction *string `json:"recommended_action,omitempty"`
+	// Why the review was skipped or failed. Set when status is skipped or failed
+	SkipReason *string `json:"skip_reason,omitempty"`
+	// What Nora concluded about the item. Set once the review is done
+	Verdict     *string                  `json:"verdict,omitempty"`
+	SkipDetails *NoraSkipDetailsResponse `json:"skip_details,omitempty"`
+}
+
+// A task of the moderation agent reviewer. The review_queue task uses the reviewer's policies and rule_ids.
+type AgentReviewTaskPayload struct {
+	// Turns the task on. Defaults to false for find_missed_violations and true for other task entries.
+	Enabled *bool `json:"enabled,omitempty"`
+	// Only with when_sure close: the minimum verdict confidence (0-1) to close an item. Defaults to 0.9.
+	MinConfidence *float64 `json:"min_confidence,omitempty"`
+	// review_queue only. leave records each verdict as a recommendation for moderators. close marks an item reviewed at min_confidence or above only when the verdict clears a first-layer flag as a false positive (keep) or confirms a first-layer removal, and records or escalates the rest.
+	WhenSure *string `json:"when_sure,omitempty"`
+	// review_queue reviews flagged review queue items and call rule fires. find_missed_violations samples allowed Chat messages and flags possible missed violations for moderators. labels reviews stored label results the classifier flagged with an action other than keep, and label snapshot samples. insights finds patterns across Nora's reviews and suggests fixes, where insights are available to the app.
+	Type *string `json:"type,omitempty"`
+}
+
+type AgentReviewTaskStatusResponse struct {
+	// Clean snapshot keeps in this task
+	Clean int `json:"clean"`
+	// Wrong first-layer flags in this task
+	FalsePositive int `json:"false_positive"`
+	// Harmful snapshot keeps in this task
+	MissedHarm int `json:"missed_harm"`
+	// Reviews of this task that finished in the last 7 days
+	Reviewed int `json:"reviewed"`
+	// Reviews needing moderator judgment in this task
+	Uncertain int `json:"uncertain"`
+	// Confirmed first-layer flags in this task
+	Violation int `json:"violation"`
+	// The agent_review task
+	Type string `json:"type"`
 }
 
 type AggregatedActivityResponse struct {
@@ -1321,6 +1397,16 @@ type ArrangeConfig struct {
 	Diversify *DiversifyArrangeConfig `json:"diversify,omitempty"`
 }
 
+type Assessment struct {
+	Claim              string   `json:"claim"`
+	NextStep           string   `json:"next_step"`
+	Outcome            string   `json:"outcome"`
+	Uncertainty        string   `json:"uncertainty"`
+	EvidenceIds        []string `json:"evidence_ids"`
+	UrgencyBasis       *string  `json:"urgency_basis,omitempty"`
+	CounterevidenceIds []string `json:"counterevidence_ids,omitempty"`
+}
+
 type AsyncBulkImageModerationEvent struct {
 	CreatedAt  Timestamp      `json:"created_at"`
 	FinishedAt Timestamp      `json:"finished_at"`
@@ -1393,6 +1479,21 @@ type AsyncExportLabelResultsEvent struct {
 }
 
 func (e *AsyncExportLabelResultsEvent) GetEventType() string {
+	return e.Type
+}
+
+type AsyncExportMessagesSuccessEvent struct {
+	CreatedAt  Timestamp      `json:"created_at"`
+	FinishedAt Timestamp      `json:"finished_at"`
+	Parts      int            `json:"parts"`
+	StartedAt  Timestamp      `json:"started_at"`
+	TaskID     string         `json:"task_id"`
+	Custom     map[string]any `json:"custom"`
+	Type       string         `json:"type"`
+	ReceivedAt *Timestamp     `json:"received_at,omitempty"`
+}
+
+func (e *AsyncExportMessagesSuccessEvent) GetEventType() string {
 	return e.Type
 }
 
@@ -2157,6 +2258,13 @@ type BulkDeleteActionConfigResponse struct {
 	// Number of action configs deleted
 	Deleted  int    `json:"deleted"`
 	Duration string `json:"duration"`
+}
+
+// How many open Nora insight cards were dismissed
+type BulkDismissNoraInsightsResponse struct {
+	// Open cards dismissed by this request
+	Dismissed int    `json:"dismissed"`
+	Duration  string `json:"duration"`
 }
 
 type BulkImageModerationResponse struct {
@@ -3056,6 +3164,7 @@ type CallSettingsRequest struct {
 	Screensharing       *ScreensharingSettingsRequest       `json:"screensharing,omitempty"`
 	Session             *SessionSettingsRequest             `json:"session,omitempty"`
 	Thumbnails          *ThumbnailsSettingsRequest          `json:"thumbnails,omitempty"`
+	Transcoding         *TranscodingSettingsRequest         `json:"transcoding,omitempty"`
 	Transcription       *TranscriptionSettingsRequest       `json:"transcription,omitempty"`
 	Video               *VideoSettingsRequest               `json:"video,omitempty"`
 }
@@ -3080,6 +3189,8 @@ type CallSettingsResponse struct {
 	Screensharing ScreensharingSettingsResponse `json:"screensharing"`
 	Session       SessionSettingsResponse       `json:"session"`
 	Thumbnails    ThumbnailsSettingsResponse    `json:"thumbnails"`
+	// TranscodingSettings is the payload for server-side WebRTC transcoding settings
+	Transcoding   TranscodingSettingsResponse   `json:"transcoding"`
 	Transcription TranscriptionSettingsResponse `json:"transcription"`
 	Video         VideoSettingsResponse         `json:"video"`
 	ExtraOpts     map[string]any                `json:"extra_opts,omitempty"`
@@ -3093,6 +3204,17 @@ type CallStateResponseFields struct {
 	OwnCapabilities []OwnCapability  `json:"own_capabilities"`
 	// Represents a call
 	Call CallResponse `json:"call"`
+}
+
+// Estimated listening quality of one received audio stream.
+type CallStatsListeningStream struct {
+	Ssrc int `json:"ssrc"`
+	// Estimated listening quality of this stream alone, 1-5. It covers the network and the receiver's jitter buffer only, not echo, noise, the microphone, the device or the delay.
+	EstimatedListeningQuality *float64 `json:"estimated_listening_quality,omitempty"`
+	// Estimated mouth-to-ear delay of this stream in milliseconds, when the publisher's round trip time is known.
+	EstimatedMouthToEarMs *int `json:"estimated_mouth_to_ear_ms,omitempty"`
+	// The session that published the stream, when known.
+	PublisherUserSessionID *string `json:"publisher_user_session_id,omitempty"`
 }
 
 type CallStatsLocation struct {
@@ -3152,22 +3274,30 @@ type CallStatsParticipant struct {
 }
 
 type CallStatsParticipantCounts struct {
-	LiveSessions             int      `json:"live_sessions"`
-	Participants             int      `json:"participants"`
-	PeakConcurrentSessions   int      `json:"peak_concurrent_sessions"`
-	PeakConcurrentUsers      int      `json:"peak_concurrent_users"`
-	Publishers               int      `json:"publishers"`
-	Sessions                 int      `json:"sessions"`
-	SfusUsed                 int      `json:"sfus_used"`
-	AverageJitterMs          *int     `json:"average_jitter_ms,omitempty"`
-	AverageLatencyMs         *int     `json:"average_latency_ms,omitempty"`
-	AvgUserRating            *float64 `json:"avg_user_rating,omitempty"`
-	CallEventCount           *int     `json:"call_event_count,omitempty"`
-	CqGrade                  *string  `json:"cq_grade,omitempty"`
-	CqNetworkScore           *int     `json:"cq_network_score,omitempty"`
-	CqScore                  *int     `json:"cq_score,omitempty"`
-	CqStablePct              *int     `json:"cq_stable_pct,omitempty"`
-	FailedJoinAttempts       *int     `json:"failed_join_attempts,omitempty"`
+	LiveSessions           int      `json:"live_sessions"`
+	Participants           int      `json:"participants"`
+	PeakConcurrentSessions int      `json:"peak_concurrent_sessions"`
+	PeakConcurrentUsers    int      `json:"peak_concurrent_users"`
+	Publishers             int      `json:"publishers"`
+	Sessions               int      `json:"sessions"`
+	SfusUsed               int      `json:"sfus_used"`
+	AverageJitterMs        *int     `json:"average_jitter_ms,omitempty"`
+	AverageLatencyMs       *int     `json:"average_latency_ms,omitempty"`
+	AvgUserRating          *float64 `json:"avg_user_rating,omitempty"`
+	CallEventCount         *int     `json:"call_event_count,omitempty"`
+	CqGrade                *string  `json:"cq_grade,omitempty"`
+	CqNetworkScore         *int     `json:"cq_network_score,omitempty"`
+	CqScore                *int     `json:"cq_score,omitempty"`
+	CqStablePct            *int     `json:"cq_stable_pct,omitempty"`
+	// Listening-time-weighted mean of the users' estimated listening quality, 1-5. It covers the network and the receiver's jitter buffer only, not echo, noise, the microphone, the device or the delay.
+	EstimatedListeningQuality *float64 `json:"estimated_listening_quality,omitempty"`
+	FailedJoinAttempts        *int     `json:"failed_join_attempts,omitempty"`
+	// Share (0-100) of the scored listening time made of time without audio, plus the received audio of users whose received audio as a whole was estimated below fair (3.6). It is not the share of time in which audio was below fair: a user whose audio was estimated fair or better overall adds only their time without audio.
+	ListeningQualityBelowFairPct *int `json:"listening_quality_below_fair_pct,omitempty"`
+	// Number of users whose estimated listening quality was below fair (3.6).
+	ListeningQualityBelowFairUsers *int `json:"listening_quality_below_fair_users,omitempty"`
+	// Number of users with an estimated listening quality.
+	ListeningQualityUsers    *int     `json:"listening_quality_users,omitempty"`
 	MaxFreezesDurationMs     *int     `json:"max_freezes_duration_ms,omitempty"`
 	MinUserRating            *int     `json:"min_user_rating,omitempty"`
 	TotalParticipantDuration *int     `json:"total_participant_duration,omitempty"`
@@ -3188,19 +3318,27 @@ type CallStatsParticipantSession struct {
 	CurrentSfu              *string             `json:"current_sfu,omitempty"`
 	DistanceToSfuKilometers *float64            `json:"distance_to_sfu_kilometers,omitempty"`
 	EndedAt                 *Timestamp          `json:"ended_at,omitempty"`
-	FreezesDurationMs       *int                `json:"freezes_duration_ms,omitempty"`
-	Ingress                 *string             `json:"ingress,omitempty"`
-	JitterMs                *int                `json:"jitter_ms,omitempty"`
-	LatencyMs               *int                `json:"latency_ms,omitempty"`
-	Os                      *string             `json:"os,omitempty"`
-	PublisherType           *string             `json:"publisher_type,omitempty"`
-	Sdk                     *string             `json:"sdk,omitempty"`
-	SdkVersion              *string             `json:"sdk_version,omitempty"`
-	StartedAt               *Timestamp          `json:"started_at,omitempty"`
-	UnifiedSessionID        *string             `json:"unified_session_id,omitempty"`
-	WebrtcVersion           *string             `json:"webrtc_version,omitempty"`
-	CqAffectedBy            []string            `json:"cq_affected_by,omitempty"`
-	Location                *CallStatsLocation  `json:"location,omitempty"`
+	// Estimated listening quality of the audio this session received, on the 1-5 MOS scale. An estimate from the client's received-audio statistics (concealment and jitter-buffer delay), calibrated against a perceptual reference; time in which the session should have received audio and got none scores 1. It covers the network and the receiver's jitter buffer only, not echo, noise, the microphone, the device or the delay. Missing with less than 10 s of received audio.
+	EstimatedListeningQuality *float64 `json:"estimated_listening_quality,omitempty"`
+	// Estimated delay from the publisher's microphone to this session's speaker, in milliseconds: half of each side's round trip to its SFU, the receiver's jitter-buffer delay and a fixed 30 ms. A lower bound: it leaves out the link between SFUs and the devices' own audio buffers.
+	EstimatedMouthToEarMs *int    `json:"estimated_mouth_to_ear_ms,omitempty"`
+	FreezesDurationMs     *int    `json:"freezes_duration_ms,omitempty"`
+	Ingress               *string `json:"ingress,omitempty"`
+	JitterMs              *int    `json:"jitter_ms,omitempty"`
+	LatencyMs             *int    `json:"latency_ms,omitempty"`
+	// Seconds in which the session should have received audio and got none, scored as 1 in estimated_listening_quality.
+	ListeningNoAudioSeconds *int       `json:"listening_no_audio_seconds,omitempty"`
+	Os                      *string    `json:"os,omitempty"`
+	PublisherType           *string    `json:"publisher_type,omitempty"`
+	Sdk                     *string    `json:"sdk,omitempty"`
+	SdkVersion              *string    `json:"sdk_version,omitempty"`
+	StartedAt               *Timestamp `json:"started_at,omitempty"`
+	UnifiedSessionID        *string    `json:"unified_session_id,omitempty"`
+	WebrtcVersion           *string    `json:"webrtc_version,omitempty"`
+	CqAffectedBy            []string   `json:"cq_affected_by,omitempty"`
+	// Estimated listening quality per received audio stream, after the session has left.
+	ListeningStreams []CallStatsListeningStream `json:"listening_streams,omitempty"`
+	Location         *CallStatsLocation         `json:"location,omitempty"`
 }
 
 // This event is sent when the insights report is ready
@@ -4184,6 +4322,7 @@ const (
 	ChannelOwnCapabilityFreezeChannel                   ChannelOwnCapability = "freeze-channel"
 	ChannelOwnCapabilityJoinChannel                     ChannelOwnCapability = "join-channel"
 	ChannelOwnCapabilityLeaveChannel                    ChannelOwnCapability = "leave-channel"
+	ChannelOwnCapabilityMarkRead                        ChannelOwnCapability = "mark-read"
 	ChannelOwnCapabilityMuteChannel                     ChannelOwnCapability = "mute-channel"
 	ChannelOwnCapabilityNotifyChannel                   ChannelOwnCapability = "notify-channel"
 	ChannelOwnCapabilityNotifyGroup                     ChannelOwnCapability = "notify-group"
@@ -4662,23 +4801,25 @@ type ChatMessageResponse struct {
 	ReactionCounts       map[string]int         `json:"reaction_counts"`
 	ReactionScores       map[string]int         `json:"reaction_scores"`
 	// User response object
-	User                 UserResponse          `json:"user"`
-	Command              *string               `json:"command,omitempty"`
-	DeletedAt            *Timestamp            `json:"deleted_at,omitempty"`
-	DeletedForMe         *bool                 `json:"deleted_for_me,omitempty"`
-	MessageTextUpdatedAt *Timestamp            `json:"message_text_updated_at,omitempty"`
-	Mml                  *string               `json:"mml,omitempty"`
-	ParentID             *string               `json:"parent_id,omitempty"`
-	PinExpires           *Timestamp            `json:"pin_expires,omitempty"`
-	PinnedAt             *Timestamp            `json:"pinned_at,omitempty"`
-	PollID               *string               `json:"poll_id,omitempty"`
-	QuotedMessageID      *string               `json:"quoted_message_id,omitempty"`
-	ShowInChannel        *bool                 `json:"show_in_channel,omitempty"`
-	MentionedGroupIds    []string              `json:"mentioned_group_ids,omitempty"`
-	MentionedGroups      []UserGroupResponse   `json:"mentioned_groups,omitempty"`
-	MentionedRoles       []string              `json:"mentioned_roles,omitempty"`
-	OwnMarks             []ChatOwnMarkResponse `json:"own_marks,omitempty"`
-	ThreadParticipants   []UserResponse        `json:"thread_participants,omitempty"`
+	User                 UserResponse                          `json:"user"`
+	Command              *string                               `json:"command,omitempty"`
+	DeletedAt            *Timestamp                            `json:"deleted_at,omitempty"`
+	DeletedForMe         *bool                                 `json:"deleted_for_me,omitempty"`
+	MessageTextUpdatedAt *Timestamp                            `json:"message_text_updated_at,omitempty"`
+	Mml                  *string                               `json:"mml,omitempty"`
+	ParentID             *string                               `json:"parent_id,omitempty"`
+	PinExpires           *Timestamp                            `json:"pin_expires,omitempty"`
+	PinnedAt             *Timestamp                            `json:"pinned_at,omitempty"`
+	PollID               *string                               `json:"poll_id,omitempty"`
+	QuotedMessageID      *string                               `json:"quoted_message_id,omitempty"`
+	ShowInChannel        *bool                                 `json:"show_in_channel,omitempty"`
+	CollectionRefs       []string                              `json:"collection_refs,omitempty"`
+	MentionedGroupIds    []string                              `json:"mentioned_group_ids,omitempty"`
+	MentionedGroups      []UserGroupResponse                   `json:"mentioned_groups,omitempty"`
+	MentionedRoles       []string                              `json:"mentioned_roles,omitempty"`
+	OwnMarks             []ChatOwnMarkResponse                 `json:"own_marks,omitempty"`
+	ThreadParticipants   []UserResponse                        `json:"thread_participants,omitempty"`
+	Collections          map[string]EnrichedCollectionResponse `json:"collections,omitempty"`
 	// User response object
 	DeletedBy   *UserResponse                     `json:"deleted_by,omitempty"`
 	Draft       *ChatDraftResponse                `json:"draft,omitempty"`
@@ -6309,6 +6450,8 @@ type DraftPayloadResponse struct {
 	Type *string `json:"type,omitempty"`
 	// Array of message attachments
 	Attachments []Attachment `json:"attachments,omitempty"`
+	// Feeds collections this message references, as name:id
+	CollectionRefs []string `json:"collection_refs,omitempty"`
 	// List of mentioned users
 	MentionedUsers []UserResponse `json:"mentioned_users,omitempty"`
 }
@@ -6676,6 +6819,13 @@ type ExportFeedUserDataResponse struct {
 type ExportFeedsResponse struct {
 	Duration string `json:"duration"`
 	// The task ID for the export task
+	TaskID string `json:"task_id"`
+}
+
+type ExportMessagesResponse struct {
+	// Duration of the request in milliseconds
+	Duration string `json:"duration"`
+	// ID of the task to export messages
 	TaskID string `json:"task_id"`
 }
 
@@ -8002,14 +8152,33 @@ type GetActivityResponse struct {
 
 type GetAgentReviewStatusResponse struct {
 	// Actions Nora took in the last 7 days
-	Applied  int    `json:"applied"`
+	Applied int `json:"applied"`
+	// Label reviews in the last 7 days that Nora would have let through
+	Clean    int    `json:"clean"`
 	Duration string `json:"duration"`
 	// Items Nora escalated in the last 7 days
 	Escalated int `json:"escalated"`
+	// Reviews that failed permanently in the last 7 UTC days
+	Failed int `json:"failed"`
+	// Queue and call-fire reviews in the last 7 days that Nora called a false positive
+	FalsePositive int `json:"false_positive"`
+	// Label reviews in the last 7 days that Nora called missed harm
+	MissedHarm int `json:"missed_harm"`
+	// Distinct queue items Nora flagged from unflagged messages in the last 7 UTC days
+	PossibleFalseNegatives int `json:"possible_false_negatives"`
 	// Reviews that finished in the last 7 days
 	Reviewed int `json:"reviewed"`
+	// Reviews skipped without a verdict in the last 7 UTC days
+	Skipped int `json:"skipped"`
+	// Queue and call-fire reviews in the last 7 days that Nora was not sure about
+	Uncertain int `json:"uncertain"`
+	// Queue and call-fire reviews in the last 7 days that Nora confirmed
+	Violation int `json:"violation"`
 	// Why the latest review failed. Absent unless that review failed
 	LastError *string `json:"last_error,omitempty"`
+	// Reviewed per agent_review task, one entry per task type. Absent while the agent reviewer is off
+	Tasks           []AgentReviewTaskStatusResponse `json:"tasks,omitempty"`
+	ReviewAgreement *AgentReviewAgreementResponse   `json:"review_agreement,omitempty"`
 }
 
 type GetAppealResponse struct {
@@ -8486,6 +8655,8 @@ type GetOrCreateCallResponse struct {
 	OwnCapabilities []OwnCapability  `json:"own_capabilities"`
 	// Represents a call
 	Call CallResponse `json:"call"`
+	// The ring this request sent, when it had ring: true and a ring went out. Send it back as ring_id on join, accept and reject
+	RingID *string `json:"ring_id,omitempty"`
 }
 
 // Defaults applied by the get-or-create channel endpoint.
@@ -8737,10 +8908,11 @@ type GroupedStatsResponse struct {
 }
 
 type HLSSettings struct {
-	AutoOn        bool            `json:"auto_on"`
-	Enabled       bool            `json:"enabled"`
-	QualityTracks []string        `json:"quality_tracks"`
-	Layout        *LayoutSettings `json:"layout,omitempty"`
+	AutoOn          bool            `json:"auto_on"`
+	Enabled         bool            `json:"enabled"`
+	QualityTracks   []string        `json:"quality_tracks"`
+	FollowRecording *bool           `json:"follow_recording,omitempty"`
+	Layout          *LayoutSettings `json:"layout,omitempty"`
 }
 
 type HLSSettingsRequest struct {
@@ -8749,16 +8921,20 @@ type HLSSettingsRequest struct {
 	// Whether HLS broadcasting should start automatically
 	AutoOn *bool `json:"auto_on,omitempty"`
 	// Whether HLS broadcasting is enabled
-	Enabled *bool                  `json:"enabled,omitempty"`
-	Layout  *LayoutSettingsRequest `json:"layout,omitempty"`
+	Enabled *bool `json:"enabled,omitempty"`
+	// Whether HLS is the live version of the composite recording. When true, HLS renders with the recording's layout, starts and stops with the recording (a recording started in backstage starts HLS at go live), and cannot be started or stopped on its own. Requires auto_on false, broadcasting and HLS enabled, a video recording that is not disabled, and the highest quality track matching the recording quality
+	FollowRecording *bool                  `json:"follow_recording,omitempty"`
+	Layout          *LayoutSettingsRequest `json:"layout,omitempty"`
 }
 
 // HLSSettings is the payload for HLS settings
 type HLSSettingsResponse struct {
-	AutoOn        bool                   `json:"auto_on"`
-	Enabled       bool                   `json:"enabled"`
-	QualityTracks []string               `json:"quality_tracks"`
-	Layout        LayoutSettingsResponse `json:"layout"`
+	AutoOn  bool `json:"auto_on"`
+	Enabled bool `json:"enabled"`
+	// Whether HLS is the live version of the composite recording: it renders with the recording's layout and starts and stops with the recording
+	FollowRecording bool                   `json:"follow_recording"`
+	QualityTracks   []string               `json:"quality_tracks"`
+	Layout          LayoutSettingsResponse `json:"layout"`
 }
 
 type HarmConfig struct {
@@ -9369,6 +9545,23 @@ type LabelResponse struct {
 	PhraseListIds []int    `json:"phrase_list_ids,omitempty"`
 }
 
+type LabelResultAgentReviewResponse struct {
+	// labelled when the classifier flagged the content, snapshot when the result is a clean snapshot row the classifier let through
+	Kind string `json:"kind"`
+	// Only completed reviews appear. A done review has a verdict. Skipped and failed reviews have none.
+	Status string `json:"status"`
+	// Why the agent reviewer reached the verdict. It can quote or paraphrase the moderated content. Set once the review is done
+	Reason *string `json:"reason,omitempty"`
+	// When the agent reviewer reached the verdict. Set once the review is done
+	ReviewedAt *Timestamp `json:"reviewed_at,omitempty"`
+	// Why the result was not reviewed. Set when status is skipped
+	SkipReason *string `json:"skip_reason,omitempty"`
+	// Whether the content should have been flagged. violation and false_positive judge a labelled result, missed_harm and clean a snapshot result, uncertain either. Set once the review is done
+	Verdict *string `json:"verdict,omitempty"`
+	// Exact quotes from the moderated content that support the verdict. Set once the review is done
+	Evidence []string `json:"evidence,omitempty"`
+}
+
 type LabelResultResponse struct {
 	// Category
 	Category string `json:"category"`
@@ -9399,7 +9592,8 @@ type LabelResultResponse struct {
 	MaskedContent *string `json:"masked_content,omitempty"`
 	Policy        *string `json:"policy,omitempty"`
 	// Customer-supplied user identifier for the content author
-	UserID *string `json:"user_id,omitempty"`
+	UserID      *string                         `json:"user_id,omitempty"`
+	AgentReview *LabelResultAgentReviewResponse `json:"agent_review,omitempty"`
 }
 
 type LabelThresholds struct {
@@ -10293,6 +10487,8 @@ type MessageRequest struct {
 	Type *string `json:"type,omitempty"`
 	// Array of message attachments
 	Attachments []Attachment `json:"attachments,omitempty"`
+	// Feeds collections this message references, as name:id. Each is returned with its current data in the message's collections when the message is read. Max 10
+	CollectionRefs []string `json:"collection_refs,omitempty"`
 	// List of user group IDs to mention. Group members who are also channel members will receive push notifications. Max 10 groups
 	MentionedGroupIds []string `json:"mentioned_group_ids,omitempty"`
 	MentionedRoles    []string `json:"mentioned_roles,omitempty"`
@@ -10371,6 +10567,8 @@ type MessageResponse struct {
 	QuotedMessageID *string `json:"quoted_message_id,omitempty"`
 	// Whether thread reply should be shown in the channel as well
 	ShowInChannel *bool `json:"show_in_channel,omitempty"`
+	// Feeds collections this message references, as name:id
+	CollectionRefs []string `json:"collection_refs,omitempty"`
 	// List of user group IDs mentioned in the message. Group members who are also channel members will receive push notifications based on their push preferences. Max 10 groups
 	MentionedGroupIds []string `json:"mentioned_group_ids,omitempty"`
 	// List of mentioned user group objects.
@@ -10381,7 +10579,9 @@ type MessageResponse struct {
 	OwnMarks []OwnMarkResponse `json:"own_marks,omitempty"`
 	// List of users who participate in thread
 	ThreadParticipants []UserResponse `json:"thread_participants,omitempty"`
-	Draft              *DraftResponse `json:"draft,omitempty"`
+	// The collections in collection_refs with their current data, keyed by reference. A reference that does not resolve has status notfound
+	Collections map[string]EnrichedCollectionResponse `json:"collections,omitempty"`
+	Draft       *DraftResponse                        `json:"draft,omitempty"`
 	// Object with translations. Key `language` contains the original language key. Other keys contain translations
 	I18n map[string]string `json:"i18n,omitempty"`
 	// Contains image moderation information
@@ -10605,6 +10805,8 @@ type MessageWithChannelResponse struct {
 	QuotedMessageID *string `json:"quoted_message_id,omitempty"`
 	// Whether thread reply should be shown in the channel as well
 	ShowInChannel *bool `json:"show_in_channel,omitempty"`
+	// Feeds collections this message references, as name:id
+	CollectionRefs []string `json:"collection_refs,omitempty"`
 	// List of user group IDs mentioned in the message. Group members who are also channel members will receive push notifications based on their push preferences. Max 10 groups
 	MentionedGroupIds []string `json:"mentioned_group_ids,omitempty"`
 	// List of mentioned user group objects.
@@ -10615,6 +10817,8 @@ type MessageWithChannelResponse struct {
 	OwnMarks []OwnMarkResponse `json:"own_marks,omitempty"`
 	// List of users who participate in thread
 	ThreadParticipants []UserResponse `json:"thread_participants,omitempty"`
+	// The collections in collection_refs with their current data, keyed by reference. A reference that does not resolve has status notfound
+	Collections map[string]EnrichedCollectionResponse `json:"collections,omitempty"`
 	// User response object
 	DeletedBy *UserResponse  `json:"deleted_by,omitempty"`
 	Draft     *DraftResponse `json:"draft,omitempty"`
@@ -10801,6 +11005,16 @@ type ModerationConfig struct {
 	VideoCallRuleConfig                *VideoCallRuleConfig                `json:"video_call_rule_config,omitempty"`
 }
 
+type ModerationContextCaptionResponse struct {
+	ContentID       string    `json:"content_id"`
+	EntityCreatorID string    `json:"entity_creator_id"`
+	PublishedAt     Timestamp `json:"published_at"`
+	ReceivedAt      Timestamp `json:"received_at"`
+	Text            string    `json:"text"`
+	TimestampSource string    `json:"timestamp_source"`
+	Truncated       *bool     `json:"truncated,omitempty"`
+}
+
 // This event is sent when a custom moderation action is executed
 type ModerationCustomActionEvent struct {
 	// The ID of the custom action that was executed
@@ -10951,8 +11165,9 @@ type ModerationFlagResponse struct {
 	Labels            []string       `json:"labels,omitempty"`
 	Custom            map[string]any `json:"custom,omitempty"`
 	// Content payload for moderation
-	ModerationPayload *ModerationPayloadResponse `json:"moderation_payload,omitempty"`
-	ReviewQueueItem   *ReviewQueueItemResponse   `json:"review_queue_item,omitempty"`
+	ModerationPayload *ModerationPayloadResponse       `json:"moderation_payload,omitempty"`
+	ReviewContext     *ModerationReviewContextResponse `json:"review_context,omitempty"`
+	ReviewQueueItem   *ReviewQueueItemResponse         `json:"review_queue_item,omitempty"`
 	// User response object
 	User *UserResponse `json:"user,omitempty"`
 }
@@ -11093,6 +11308,17 @@ type ModerationResponse struct {
 	Spam float64 `json:"spam"`
 	// Toxicity score
 	Toxic float64 `json:"toxic"`
+}
+
+type ModerationReviewContextResponse struct {
+	Available  bool                               `json:"available"`
+	CapturedAt Timestamp                          `json:"captured_at"`
+	CutoffAt   Timestamp                          `json:"cutoff_at"`
+	Kind       string                             `json:"kind"`
+	Version    int                                `json:"version"`
+	Captions   []ModerationContextCaptionResponse `json:"captions"`
+	Reason     *string                            `json:"reason,omitempty"`
+	Truncated  *bool                              `json:"truncated,omitempty"`
 }
 
 type ModerationRuleInfo struct {
@@ -11238,6 +11464,194 @@ type NetworkMetricsReportResponse struct {
 type NoiseCancellationSettings struct {
 	// Whether a call feature is available, disabled, or turned on automatically.
 	Mode FeatureActivationMode `json:"mode"`
+}
+
+// What a Nora insight card is based on and the change it proposes
+type NoraEvidence struct {
+	// The card's strength: how many items it is based on
+	Count int `json:"count"`
+	// Items with a moderator action matching the prior Nora recommendation
+	ModeratorConfirmed int `json:"moderator_confirmed"`
+	// Items with a moderator action differing from the prior Nora recommendation
+	ModeratorDisagreed int `json:"moderator_disagreed"`
+	// Up to 10 examples
+	Items []NoraEvidenceItem `json:"items"`
+	// Up to 2 figures the card shows
+	Metrics         []NoraMetric `json:"metrics"`
+	AssessmentAt    *Timestamp   `json:"assessment_at,omitempty"`
+	AssessmentCount *int         `json:"assessment_count,omitempty"`
+	AssessmentHash  *string      `json:"assessment_hash,omitempty"`
+	// Days the items fall on
+	DistinctDays *int    `json:"distinct_days,omitempty"`
+	GuidanceHash *string `json:"guidance_hash,omitempty"`
+	// No moderator decides these items
+	NoraOnly  *bool   `json:"nora_only,omitempty"`
+	PolicyKey *string `json:"policy_key,omitempty"`
+	// The write-up prompt the card was written with
+	PromptVersion *string `json:"prompt_version,omitempty"`
+	// Evidence team scope
+	Team *string `json:"team,omitempty"`
+	// Days the detector read
+	WindowDays *int `json:"window_days,omitempty"`
+	// Exact source record IDs when the finding can enumerate them
+	AffectedRecordIds []string `json:"affected_record_ids,omitempty"`
+	// Source references cited by the assessment
+	AssessmentReferences []NoraEvidenceItem `json:"assessment_references,omitempty"`
+	// The blocklist terms that matched most often
+	MatchedTerms    []string    `json:"matched_terms,omitempty"`
+	RelatedSubjects []string    `json:"related_subjects,omitempty"`
+	Assessment      *Assessment `json:"assessment,omitempty"`
+	Link            *NoraLink   `json:"link,omitempty"`
+	// The one concrete change a Nora insight card asks a moderator to make
+	Proposal    *NoraProposal `json:"proposal,omitempty"`
+	ReviewLink  *NoraLink     `json:"review_link,omitempty"`
+	SubjectLink *NoraLink     `json:"subject_link,omitempty"`
+}
+
+type NoraEvidenceItem struct {
+	CreatedAt         Timestamp  `json:"created_at"`
+	AccountCreatedAt  *Timestamp `json:"account_created_at,omitempty"`
+	AuthorID          *string    `json:"author_id,omitempty"`
+	ChannelID         *string    `json:"channel_id,omitempty"`
+	EntityType        *string    `json:"entity_type,omitempty"`
+	LabelResultID     *string    `json:"label_result_id,omitempty"`
+	NativeMessageID   *string    `json:"native_message_id,omitempty"`
+	Reason            *string    `json:"reason,omitempty"`
+	RecordID          *string    `json:"record_id,omitempty"`
+	ReviewQueueItemID *string    `json:"review_queue_item_id,omitempty"`
+	Role              *string    `json:"role,omitempty"`
+	Text              *string    `json:"text,omitempty"`
+	TimeBasis         *string    `json:"time_basis,omitempty"`
+	Verdict           *string    `json:"verdict,omitempty"`
+}
+
+type NoraGuidancePayload struct {
+	Instructions *string            `json:"instructions,omitempty"`
+	Skills       []NoraSkillPayload `json:"skills,omitempty"`
+}
+
+// One Nora insight card
+type NoraInsightCardResponse struct {
+	Duration string `json:"duration"`
+	// One Nora insight card
+	Insight NoraInsightResponse `json:"insight"`
+}
+
+// This event is sent when Nora opens an insight card or opens a closed one again
+type NoraInsightEvent struct {
+	// created or reopened
+	Change    string    `json:"change"`
+	CreatedAt Timestamp `json:"created_at"`
+	// The card id
+	InsightID string `json:"insight_id"`
+	// suggestion, category_spike or user_finding
+	Kind string `json:"kind"`
+	// low, medium, high or critical
+	Priority string `json:"priority"`
+	// What Nora recommends
+	Recommendation string `json:"recommendation"`
+	// Who or what the card is about
+	SubjectID string `json:"subject_id"`
+	// user, rule, blocklist, label or policy
+	SubjectType string `json:"subject_type"`
+	// What the card says
+	Summary string `json:"summary"`
+	// One line
+	Title      string         `json:"title"`
+	Custom     map[string]any `json:"custom"`
+	Type       string         `json:"type"`
+	ReceivedAt *Timestamp     `json:"received_at,omitempty"`
+}
+
+func (e *NoraInsightEvent) GetEventType() string {
+	return e.Type
+}
+
+// One Nora insight card
+type NoraInsightResponse struct {
+	// What is wrong, in the policy's own terms
+	Category string `json:"category"`
+	// When the card was first opened
+	CreatedAt Timestamp `json:"created_at"`
+	// Stable key of the card's subject
+	Fingerprint string `json:"fingerprint"`
+	// Card id
+	ID string `json:"id"`
+	// Detector kind that wrote the card
+	Kind string `json:"kind"`
+	// When a run last found the subject over the bar
+	LastSeenAt Timestamp `json:"last_seen_at"`
+	// The card is never reopened
+	NeverAgain bool `json:"never_again"`
+	// How soon a person should look: low, medium, high or critical. Empty on a card written before priority existed
+	Priority string `json:"priority"`
+	// What Nora recommends
+	Recommendation string `json:"recommendation"`
+	// open, dismissed, applied or resolved
+	Status string `json:"status"`
+	// User id, rule id, blocklist name, label or policy key
+	SubjectID string `json:"subject_id"`
+	// user, rule, blocklist, label or policy
+	SubjectType string `json:"subject_type"`
+	// Nora's explanation in plain words, one or two sentences
+	Summary string `json:"summary"`
+	// One line
+	Title string `json:"title"`
+	// When the card last changed
+	UpdatedAt Timestamp `json:"updated_at"`
+	// What a Nora insight card is based on and the change it proposes
+	Evidence NoraEvidence `json:"evidence"`
+	// Why the card was dismissed
+	DismissReason *string `json:"dismiss_reason,omitempty"`
+	// The Users queue item a user finding opened
+	ReviewQueueItemID *string `json:"review_queue_item_id,omitempty"`
+}
+
+type NoraLink struct {
+	Kind   string         `json:"kind"`
+	Params map[string]any `json:"params,omitempty"`
+}
+
+type NoraMetric struct {
+	Label string  `json:"label"`
+	Value string  `json:"value"`
+	Hint  *string `json:"hint,omitempty"`
+}
+
+// The one concrete change a Nora insight card asks a moderator to make
+type NoraProposal struct {
+	// What to change
+	Change string `json:"change"`
+	// One short sentence a moderator can follow
+	Steps string `json:"steps"`
+	// The exact name the change applies to: a blocklist name, rule name, label, policy key or user id
+	Target string `json:"target"`
+	// The label's new action, for change_label_action
+	Action *string `json:"action,omitempty"`
+	// The setting's current value, for change_setting
+	From *string `json:"from,omitempty"`
+	// The rule or blocklist setting to change, for change_setting
+	Setting *string `json:"setting,omitempty"`
+	// The exact sentence to paste, for add_instruction, edit_rule and add_policy_label
+	Text *string `json:"text,omitempty"`
+	// The setting's new value, for change_setting
+	To *string `json:"to,omitempty"`
+	// The exact words to add or remove, for remove_blocklist_terms, add_allowlist_terms and add_blocklist_terms
+	Terms []string `json:"terms,omitempty"`
+}
+
+type NoraSkillPayload struct {
+	Content *string `json:"content,omitempty"`
+	Name    *string `json:"name,omitempty"`
+}
+
+type NoraSkipDetailsResponse struct {
+	SkippedAt     Timestamp  `json:"skipped_at"`
+	AgeSeconds    *int       `json:"age_seconds,omitempty"`
+	DailyLimit    *int       `json:"daily_limit,omitempty"`
+	FlagCreatedAt *Timestamp `json:"flag_created_at,omitempty"`
+	MaxAgeSeconds *int       `json:"max_age_seconds,omitempty"`
+	QueueCapacity *int       `json:"queue_capacity,omitempty"`
 }
 
 type NotificationComment struct {
@@ -11522,6 +11936,7 @@ const (
 	OwnCapabilityStopRawRecordCall         OwnCapability = "stop-raw-record-call"
 	OwnCapabilityStopRecordCall            OwnCapability = "stop-record-call"
 	OwnCapabilityStopTranscriptionCall     OwnCapability = "stop-transcription-call"
+	OwnCapabilityTranscodeCall             OwnCapability = "transcode-call"
 	OwnCapabilityUpdateCall                OwnCapability = "update-call"
 	OwnCapabilityUpdateCallMember          OwnCapability = "update-call-member"
 	OwnCapabilityUpdateCallPermissions     OwnCapability = "update-call-permissions"
@@ -13148,6 +13563,19 @@ type QueryModerationRulesResponse struct {
 	Prev                         *string             `json:"prev,omitempty"`
 }
 
+// Nora insight cards, newest created first
+type QueryNoraInsightsResponse struct {
+	Duration string `json:"duration"`
+	// Insight types this app can filter to, apart from user findings
+	AvailableKinds []string `json:"available_kinds"`
+	// The cards of this page
+	Insights []NoraInsightResponse `json:"insights"`
+	// Cursor for the next page. Absent on the last page
+	Next *string `json:"next,omitempty"`
+	// Cursor for the previous page. Absent on the first page
+	Prev *string `json:"prev,omitempty"`
+}
+
 type QueryPinnedActivitiesResponse struct {
 	Duration string `json:"duration"`
 	// List of pinned activities matching the query
@@ -14255,6 +14683,8 @@ type RingTargetResponse struct {
 	StateAt Timestamp `json:"state_at"`
 	// The dispatches of this ring to the target's devices
 	Deliveries []RingDeliveryResponse `json:"deliveries"`
+	// When the target first joined the call naming this ring as its ring_id; empty when no join named it
+	JoinedAt *Timestamp `json:"joined_at,omitempty"`
 }
 
 type Role struct {
@@ -14796,6 +15226,8 @@ type ScheduledMessageContentResponse struct {
 	Type *string `json:"type,omitempty"`
 	// Array of message attachments
 	Attachments []Attachment `json:"attachments,omitempty"`
+	// Feeds collections this message references, as name:id
+	CollectionRefs []string `json:"collection_refs,omitempty"`
 	// IDs of the user groups mentioned in the message
 	MentionedGroupIds []string `json:"mentioned_group_ids,omitempty"`
 	// Roles mentioned in the message
@@ -15094,6 +15526,7 @@ type SearchResultMessage struct {
 	PollID               *string             `json:"poll_id,omitempty"`
 	QuotedMessageID      *string             `json:"quoted_message_id,omitempty"`
 	ShowInChannel        *bool               `json:"show_in_channel,omitempty"`
+	CollectionRefs       []string            `json:"collection_refs,omitempty"`
 	MentionedGroupIds    []string            `json:"mentioned_group_ids,omitempty"`
 	MentionedGroups      []UserGroupResponse `json:"mentioned_groups,omitempty"`
 	MentionedRoles       []string            `json:"mentioned_roles,omitempty"`
@@ -15101,6 +15534,7 @@ type SearchResultMessage struct {
 	ThreadParticipants   []UserResponse      `json:"thread_participants,omitempty"`
 	// Represents channel in chat
 	Channel                 *ChannelResponse                        `json:"channel,omitempty"`
+	Collections             map[string]EnrichedCollectionResponse   `json:"collections,omitempty"`
 	Draft                   *DraftResponse                          `json:"draft,omitempty"`
 	I18n                    map[string]string                       `json:"i18n,omitempty"`
 	ImageLabels             map[string][]string                     `json:"image_labels,omitempty"`
@@ -15644,6 +16078,8 @@ type SubmitAgentFeedbackResponse struct {
 	UpdatedAt Timestamp `json:"updated_at"`
 	// Labels Nora matched on this review
 	Labels []string `json:"labels"`
+	// What Nora concluded about the item in the corrected review
+	NoraVerdict *string `json:"nora_verdict,omitempty"`
 }
 
 type SubmitModerationFeedbackItem struct {
@@ -15999,6 +16435,17 @@ type TrackActivityMetricsResponse struct {
 type TrackStatsResponse struct {
 	DurationSeconds int    `json:"duration_seconds"`
 	TrackType       string `json:"track_type"`
+}
+
+type TranscodingSettingsRequest struct {
+	// Server-side WebRTC transcoding mode. One of: available, disabled, auto-on
+	Mode *string `json:"mode,omitempty"`
+}
+
+// TranscodingSettings is the payload for server-side WebRTC transcoding settings
+type TranscodingSettingsResponse struct {
+	// the resolved server-side WebRTC transcoding mode for the call
+	Mode string `json:"mode"`
 }
 
 // Basic response information

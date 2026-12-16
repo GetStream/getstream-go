@@ -106,6 +106,8 @@ const (
 	EventTypeExportChannelsSuccess              = "export.channels.success"
 	EventTypeExportLabelResultsError            = "export.label_results.error"
 	EventTypeExportLabelResultsSuccess          = "export.label_results.success"
+	EventTypeExportMessagesError                = "export.messages.error"
+	EventTypeExportMessagesSuccess              = "export.messages.success"
 	EventTypeExportModerationLogsError          = "export.moderation_logs.error"
 	EventTypeExportModerationLogsSuccess        = "export.moderation_logs.success"
 	EventTypeExportReviewQueueError             = "export.review_queue.error"
@@ -179,6 +181,7 @@ const (
 	EventTypeModerationFlagged                  = "moderation.flagged"
 	EventTypeModerationImageAnalysisComplete    = "moderation.image_analysis.complete"
 	EventTypeModerationMarkReviewed             = "moderation.mark_reviewed"
+	EventTypeModerationNoraInsight              = "moderation.nora_insight"
 	EventTypeModerationTextAnalysisComplete     = "moderation.text_analysis.complete"
 	EventTypeModerationCheckCompleted           = "moderation_check.completed"
 	EventTypeModerationRuleTriggered            = "moderation_rule.triggered"
@@ -486,6 +489,10 @@ func ParseWebhookEvent(rawEvent []byte) (WebhookEvent, error) {
 		event = new(AsyncExportErrorEvent)
 	case "export.label_results.success":
 		event = new(AsyncExportLabelResultsEvent)
+	case "export.messages.error":
+		event = new(AsyncExportErrorEvent)
+	case "export.messages.success":
+		event = new(AsyncExportMessagesSuccessEvent)
 	case "export.moderation_logs.error":
 		event = new(AsyncExportErrorEvent)
 	case "export.moderation_logs.success":
@@ -632,6 +639,8 @@ func ParseWebhookEvent(rawEvent []byte) (WebhookEvent, error) {
 		event = new(ModerationImageAnalysisCompleteEvent)
 	case "moderation.mark_reviewed":
 		event = new(ModerationMarkReviewedEvent)
+	case "moderation.nora_insight":
+		event = new(NoraInsightEvent)
 	case "moderation.text_analysis.complete":
 		event = new(ModerationTextAnalysisCompleteEvent)
 	case "moderation_check.completed":
