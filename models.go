@@ -3164,6 +3164,7 @@ type CallSettingsRequest struct {
 	Screensharing       *ScreensharingSettingsRequest       `json:"screensharing,omitempty"`
 	Session             *SessionSettingsRequest             `json:"session,omitempty"`
 	Thumbnails          *ThumbnailsSettingsRequest          `json:"thumbnails,omitempty"`
+	Transcoding         *TranscodingSettingsRequest         `json:"transcoding,omitempty"`
 	Transcription       *TranscriptionSettingsRequest       `json:"transcription,omitempty"`
 	Video               *VideoSettingsRequest               `json:"video,omitempty"`
 }
@@ -3188,6 +3189,8 @@ type CallSettingsResponse struct {
 	Screensharing ScreensharingSettingsResponse `json:"screensharing"`
 	Session       SessionSettingsResponse       `json:"session"`
 	Thumbnails    ThumbnailsSettingsResponse    `json:"thumbnails"`
+	// TranscodingSettings is the payload for server-side WebRTC transcoding settings
+	Transcoding   TranscodingSettingsResponse   `json:"transcoding"`
 	Transcription TranscriptionSettingsResponse `json:"transcription"`
 	Video         VideoSettingsResponse         `json:"video"`
 	ExtraOpts     map[string]any                `json:"extra_opts,omitempty"`
@@ -4319,6 +4322,7 @@ const (
 	ChannelOwnCapabilityFreezeChannel                   ChannelOwnCapability = "freeze-channel"
 	ChannelOwnCapabilityJoinChannel                     ChannelOwnCapability = "join-channel"
 	ChannelOwnCapabilityLeaveChannel                    ChannelOwnCapability = "leave-channel"
+	ChannelOwnCapabilityMarkRead                        ChannelOwnCapability = "mark-read"
 	ChannelOwnCapabilityMuteChannel                     ChannelOwnCapability = "mute-channel"
 	ChannelOwnCapabilityNotifyChannel                   ChannelOwnCapability = "notify-channel"
 	ChannelOwnCapabilityNotifyGroup                     ChannelOwnCapability = "notify-group"
@@ -8651,6 +8655,8 @@ type GetOrCreateCallResponse struct {
 	OwnCapabilities []OwnCapability  `json:"own_capabilities"`
 	// Represents a call
 	Call CallResponse `json:"call"`
+	// The ring this request sent, when it had ring: true and a ring went out. Send it back as ring_id on join, accept and reject
+	RingID *string `json:"ring_id,omitempty"`
 }
 
 // Defaults applied by the get-or-create channel endpoint.
@@ -11930,6 +11936,7 @@ const (
 	OwnCapabilityStopRawRecordCall         OwnCapability = "stop-raw-record-call"
 	OwnCapabilityStopRecordCall            OwnCapability = "stop-record-call"
 	OwnCapabilityStopTranscriptionCall     OwnCapability = "stop-transcription-call"
+	OwnCapabilityTranscodeCall             OwnCapability = "transcode-call"
 	OwnCapabilityUpdateCall                OwnCapability = "update-call"
 	OwnCapabilityUpdateCallMember          OwnCapability = "update-call-member"
 	OwnCapabilityUpdateCallPermissions     OwnCapability = "update-call-permissions"
@@ -14676,6 +14683,8 @@ type RingTargetResponse struct {
 	StateAt Timestamp `json:"state_at"`
 	// The dispatches of this ring to the target's devices
 	Deliveries []RingDeliveryResponse `json:"deliveries"`
+	// When the target first joined the call naming this ring as its ring_id; empty when no join named it
+	JoinedAt *Timestamp `json:"joined_at,omitempty"`
 }
 
 type Role struct {
@@ -16426,6 +16435,17 @@ type TrackActivityMetricsResponse struct {
 type TrackStatsResponse struct {
 	DurationSeconds int    `json:"duration_seconds"`
 	TrackType       string `json:"track_type"`
+}
+
+type TranscodingSettingsRequest struct {
+	// Server-side WebRTC transcoding mode. One of: available, disabled, auto-on
+	Mode *string `json:"mode,omitempty"`
+}
+
+// TranscodingSettings is the payload for server-side WebRTC transcoding settings
+type TranscodingSettingsResponse struct {
+	// the resolved server-side WebRTC transcoding mode for the call
+	Mode string `json:"mode"`
 }
 
 // Basic response information
