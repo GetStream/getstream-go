@@ -257,3 +257,15 @@ jobs:
             exit 1
           fi
           retry gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "${RUNNER_TEMP}/notes.md" || { echo "::error::Could not update the ${TAG} notes. $manual"; exit 1; }
+
+  # The SBOM runs after the tag and the release exist. Nothing needs it, so a failure turns
+  # the run red without holding up the release; rerun it by hand with sbom.yml.
+  sbom:
+    name: 📋 SBOM
+    needs: release
+    if: ${{ !cancelled() && needs.release.result == 'success' && needs.release.outputs.release_created == 'true' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/sbom.yml
+    with:
+      tag: ${{ needs.release.outputs.tag_name }}
