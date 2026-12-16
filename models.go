@@ -13253,7 +13253,11 @@ type QueryChannelsResponse struct {
 	// Duration of the request in milliseconds
 	Duration string `json:"duration"`
 	// List of channels
-	Channels         []ChannelStateResponseFields    `json:"channels"`
+	Channels []ChannelStateResponseFields `json:"channels"`
+	// Cursor for the following page; absent on the last page. Only for cursor-paginated requests
+	Next *string `json:"next,omitempty"`
+	// Cursor for the preceding page; absent on the first page. Only for cursor-paginated requests
+	Prev             *string                         `json:"prev,omitempty"`
 	PredefinedFilter *ParsedPredefinedFilterResponse `json:"predefined_filter,omitempty"`
 }
 

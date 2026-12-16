@@ -198,10 +198,16 @@ type QueryChannelsRequest struct {
 	MemberLimit *int `json:"member_limit,omitempty"`
 	// Number of messages to limit
 	MessageLimit *int `json:"message_limit,omitempty"`
+	// Cursor returned as next by a previous cursor-paginated response; fetches the following page. Cannot be combined with prev or offset
+	Next *string `json:"next,omitempty"`
 	// Channel pagination offset
 	Offset *int `json:"offset,omitempty"`
+	// Set to "cursor" to page with keyset cursors (next and prev) instead of offset. Passing next or prev implies it. Cannot be combined with offset
+	Pagination *string `json:"pagination,omitempty"`
 	// ID of a predefined filter to use instead of filter_conditions
 	PredefinedFilter *string `json:"predefined_filter,omitempty"`
+	// Cursor returned as prev by a previous cursor-paginated response; fetches the preceding page. Cannot be combined with next or offset
+	Prev *string `json:"prev,omitempty"`
 	// Whether to update channel state or not
 	State  *bool   `json:"state,omitempty"`
 	UserID *string `json:"user_id,omitempty"`
