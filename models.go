@@ -11513,6 +11513,7 @@ type NoraEvidenceItem struct {
 	AccountCreatedAt  *Timestamp `json:"account_created_at,omitempty"`
 	AuthorID          *string    `json:"author_id,omitempty"`
 	ChannelID         *string    `json:"channel_id,omitempty"`
+	ContentSha256     *string    `json:"content_sha256,omitempty"`
 	EntityType        *string    `json:"entity_type,omitempty"`
 	LabelResultID     *string    `json:"label_result_id,omitempty"`
 	NativeMessageID   *string    `json:"native_message_id,omitempty"`
