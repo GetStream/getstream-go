@@ -360,6 +360,13 @@ func TestChatQueryDrafts(t *testing.T) {
 	_, err = client.Chat().QueryDrafts(context.Background(), &getstream.QueryDraftsRequest{})
 	require.NoError(t, err)
 }
+func TestChatExportMessages(t *testing.T) {
+	client, err := getstream.NewClient("key", "secret", getstream.WithHTTPClient(&StubHTTPClient{}))
+	require.NoError(t, err)
+
+	_, err = client.Chat().ExportMessages(context.Background(), &getstream.ExportMessagesRequest{})
+	require.NoError(t, err)
+}
 func TestChatExportChannels(t *testing.T) {
 	client, err := getstream.NewClient("key", "secret", getstream.WithHTTPClient(&StubHTTPClient{}))
 	require.NoError(t, err)

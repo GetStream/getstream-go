@@ -604,6 +604,13 @@ func (c *ChatClient) QueryDrafts(ctx context.Context, request *QueryDraftsReques
 	return res, err
 }
 
+// Exports every message of the app in a time window to CSV files. The window is half-open: `since` is included and `until` is excluded, and it spans at most 7 days. One export per app runs at a time; a second request while one is pending or running gets a 400 that names the running task. Read the status and the result files through `GET /tasks/{id}`.
+func (c *ChatClient) ExportMessages(ctx context.Context, request *ExportMessagesRequest) (*StreamResponse[ExportMessagesResponse], error) {
+	var result ExportMessagesResponse
+	res, err := MakeRequest[ExportMessagesRequest, ExportMessagesResponse](c.client, ctx, "POST", "/api/v2/chat/export/messages", nil, request, &result, nil)
+	return res, err
+}
+
 // Exports channel data to a JSON or CSV file (CSV requires version=v2)
 func (c *ChatClient) ExportChannels(ctx context.Context, request *ExportChannelsRequest) (*StreamResponse[ExportChannelsResponse], error) {
 	var result ExportChannelsResponse

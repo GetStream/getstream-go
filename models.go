@@ -1482,6 +1482,21 @@ func (e *AsyncExportLabelResultsEvent) GetEventType() string {
 	return e.Type
 }
 
+type AsyncExportMessagesSuccessEvent struct {
+	CreatedAt  Timestamp      `json:"created_at"`
+	FinishedAt Timestamp      `json:"finished_at"`
+	Parts      int            `json:"parts"`
+	StartedAt  Timestamp      `json:"started_at"`
+	TaskID     string         `json:"task_id"`
+	Custom     map[string]any `json:"custom"`
+	Type       string         `json:"type"`
+	ReceivedAt *Timestamp     `json:"received_at,omitempty"`
+}
+
+func (e *AsyncExportMessagesSuccessEvent) GetEventType() string {
+	return e.Type
+}
+
 type AsyncExportModerationLogsEvent struct {
 	CreatedAt  Timestamp      `json:"created_at"`
 	FinishedAt Timestamp      `json:"finished_at"`
@@ -6769,6 +6784,13 @@ type ExportFeedUserDataResponse struct {
 type ExportFeedsResponse struct {
 	Duration string `json:"duration"`
 	// The task ID for the export task
+	TaskID string `json:"task_id"`
+}
+
+type ExportMessagesResponse struct {
+	// Duration of the request in milliseconds
+	Duration string `json:"duration"`
+	// ID of the task to export messages
 	TaskID string `json:"task_id"`
 }
 
