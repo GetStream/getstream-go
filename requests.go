@@ -3346,6 +3346,7 @@ type UnbanRequest struct {
 	RemoveFutureChannelsBan *bool   `json:"-" query:"remove_future_channels_ban"`
 	ChannelType             *string `json:"-" query:"channel_type"`
 	FeedFid                 *string `json:"-" query:"feed_fid"`
+	Reason                  *string `json:"-" query:"reason"`
 	// ID of the user performing the unban Deprecated: not used by the unban flow
 	// Deprecated: this field is deprecated.
 	UnbannedByID *string `json:"unbanned_by_id,omitempty"`
