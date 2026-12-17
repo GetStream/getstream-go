@@ -326,7 +326,7 @@ func (c *FeedsClient) CreateCollections(ctx context.Context, request *CreateColl
 	return res, err
 }
 
-// Insert new collections or update existing ones in a batch operation. Only the custom data field is updatable for existing collections.
+// Insert new collections or update existing ones in a batch operation. A deleted collection is created again from the request. Only the custom data field is updatable for existing collections.
 func (c *FeedsClient) UpsertCollections(ctx context.Context, request *UpsertCollectionsRequest) (*StreamResponse[UpsertCollectionsResponse], error) {
 	var result UpsertCollectionsResponse
 	res, err := MakeRequest[UpsertCollectionsRequest, UpsertCollectionsResponse](c.client, ctx, "PUT", "/api/v2/feeds/collections", nil, request, &result, nil)
