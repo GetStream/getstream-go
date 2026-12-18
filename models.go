@@ -4328,6 +4328,7 @@ const (
 	ChannelOwnCapabilityFreezeChannel                   ChannelOwnCapability = "freeze-channel"
 	ChannelOwnCapabilityJoinChannel                     ChannelOwnCapability = "join-channel"
 	ChannelOwnCapabilityLeaveChannel                    ChannelOwnCapability = "leave-channel"
+	ChannelOwnCapabilityMarkDelivered                   ChannelOwnCapability = "mark-delivered"
 	ChannelOwnCapabilityMarkRead                        ChannelOwnCapability = "mark-read"
 	ChannelOwnCapabilityMuteChannel                     ChannelOwnCapability = "mute-channel"
 	ChannelOwnCapabilityNotifyChannel                   ChannelOwnCapability = "notify-channel"
