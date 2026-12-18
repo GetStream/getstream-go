@@ -1240,22 +1240,24 @@ type AppResponseFields struct {
 	ModerationWebhookUrl                  string `json:"moderation_webhook_url"`
 	MultiTenantEnabled                    bool   `json:"multi_tenant_enabled"`
 	// The name of the app.
-	Name                      string                    `json:"name"`
-	Organization              string                    `json:"organization"`
-	PermissionVersion         string                    `json:"permission_version"`
-	Placement                 string                    `json:"placement"`
-	RemindersInterval         int                       `json:"reminders_interval"`
-	SnsKey                    string                    `json:"sns_key"`
-	SnsSecret                 string                    `json:"sns_secret"`
-	SnsTopicArn               string                    `json:"sns_topic_arn"`
-	SqsKey                    string                    `json:"sqs_key"`
-	SqsSecret                 string                    `json:"sqs_secret"`
-	SqsUrl                    string                    `json:"sqs_url"`
-	Suspended                 bool                      `json:"suspended"`
-	SuspendedExplanation      string                    `json:"suspended_explanation"`
-	TwoWayBlockEffectEnabled  bool                      `json:"two_way_block_effect_enabled"`
-	UseHookV2                 bool                      `json:"use_hook_v2"`
-	UserResponseTimeEnabled   bool                      `json:"user_response_time_enabled"`
+	Name                     string `json:"name"`
+	Organization             string `json:"organization"`
+	PermissionVersion        string `json:"permission_version"`
+	Placement                string `json:"placement"`
+	RemindersInterval        int    `json:"reminders_interval"`
+	SnsKey                   string `json:"sns_key"`
+	SnsSecret                string `json:"sns_secret"`
+	SnsTopicArn              string `json:"sns_topic_arn"`
+	SqsKey                   string `json:"sqs_key"`
+	SqsSecret                string `json:"sqs_secret"`
+	SqsUrl                   string `json:"sqs_url"`
+	Suspended                bool   `json:"suspended"`
+	SuspendedExplanation     string `json:"suspended_explanation"`
+	TwoWayBlockEffectEnabled bool   `json:"two_way_block_effect_enabled"`
+	UseHookV2                bool   `json:"use_hook_v2"`
+	UserResponseTimeEnabled  bool   `json:"user_response_time_enabled"`
+	// Whether the daily livestream digest is on for the app.
+	VideoDailyDigestEnabled   bool                      `json:"video_daily_digest_enabled"`
 	WebhookUrl                string                    `json:"webhook_url"`
 	EventHooks                []EventHook               `json:"event_hooks"`
 	UserSearchDisallowedRoles []string                  `json:"user_search_disallowed_roles"`
@@ -1279,7 +1281,9 @@ type AppResponseFields struct {
 	AllowedFlagReasons                    []string               `json:"allowed_flag_reasons,omitempty"`
 	Geofences                             []GeofenceResponse     `json:"geofences,omitempty"`
 	ImageModerationLabels                 []string               `json:"image_moderation_labels,omitempty"`
-	ActivityMetricsConfig                 map[string]int         `json:"activity_metrics_config,omitempty"`
+	// The call types the daily livestream digest covers. Omitted when the app has no list.
+	VideoDailyDigestCallTypes []string       `json:"video_daily_digest_call_types,omitempty"`
+	ActivityMetricsConfig     map[string]int `json:"activity_metrics_config,omitempty"`
 	// Settings for the moderation agent reviewer, which reviews moderation outcomes and proposes or applies an action.
 	AgentReview *AgentReviewSettingsPayload `json:"agent_review,omitempty"`
 	DatadogInfo *DataDogInfo                `json:"datadog_info,omitempty"`
@@ -8403,6 +8407,7 @@ type GetDailyDigestResponse struct {
 	SchemaVersion   *string                         `json:"schema_version,omitempty"`
 	Broadcasts      []BroadcastDigest               `json:"broadcasts,omitempty"`
 	CallSessions    []DailyDigestCallSessionSummary `json:"call_sessions,omitempty"`
+	CallTypes       []string                        `json:"call_types,omitempty"`
 	DigestKinds     []string                        `json:"digest_kinds,omitempty"`
 	BroadcastRollup *BroadcastDailyRollup           `json:"broadcast_rollup,omitempty"`
 }

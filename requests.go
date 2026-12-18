@@ -38,24 +38,28 @@ type UpdateAppRequest struct {
 	RemindersMaxMembers                   *int    `json:"reminders_max_members,omitempty"`
 	RemindersMaxPerUser                   *int    `json:"reminders_max_per_user,omitempty"`
 	// Revokes tokens issued before this date
-	RevokeTokensIssuedBefore   *Timestamp      `json:"revoke_tokens_issued_before,omitempty"`
-	SnsKey                     *string         `json:"sns_key,omitempty"`
-	SnsSecret                  *string         `json:"sns_secret,omitempty"`
-	SnsTopicArn                *string         `json:"sns_topic_arn,omitempty"`
-	SqsKey                     *string         `json:"sqs_key,omitempty"`
-	SqsSecret                  *string         `json:"sqs_secret,omitempty"`
-	SqsUrl                     *string         `json:"sqs_url,omitempty"`
-	TwoWayBlockEffectEnabled   *bool           `json:"two_way_block_effect_enabled,omitempty"`
-	UserResponseTimeEnabled    *bool           `json:"user_response_time_enabled,omitempty"`
-	VideoPrimaryUseCase        *string         `json:"video_primary_use_case,omitempty"`
-	WebhookUrl                 *string         `json:"webhook_url,omitempty"`
-	AllowedFlagReasons         *[]string       `json:"allowed_flag_reasons,omitempty"`
-	EventHooks                 *[]EventHook    `json:"event_hooks,omitempty"`
-	ImageModerationBlockLabels *[]string       `json:"image_moderation_block_labels,omitempty"`
-	ImageModerationLabels      *[]string       `json:"image_moderation_labels,omitempty"`
-	UserSearchDisallowedRoles  *[]string       `json:"user_search_disallowed_roles,omitempty"`
-	WebhookEvents              *[]string       `json:"webhook_events,omitempty"`
-	ActivityMetricsConfig      *map[string]int `json:"activity_metrics_config,omitempty"`
+	RevokeTokensIssuedBefore *Timestamp `json:"revoke_tokens_issued_before,omitempty"`
+	SnsKey                   *string    `json:"sns_key,omitempty"`
+	SnsSecret                *string    `json:"sns_secret,omitempty"`
+	SnsTopicArn              *string    `json:"sns_topic_arn,omitempty"`
+	SqsKey                   *string    `json:"sqs_key,omitempty"`
+	SqsSecret                *string    `json:"sqs_secret,omitempty"`
+	SqsUrl                   *string    `json:"sqs_url,omitempty"`
+	TwoWayBlockEffectEnabled *bool      `json:"two_way_block_effect_enabled,omitempty"`
+	UserResponseTimeEnabled  *bool      `json:"user_response_time_enabled,omitempty"`
+	// Turns the daily livestream digest on or off. Turning it on needs video_daily_digest_call_types
+	VideoDailyDigestEnabled    *bool        `json:"video_daily_digest_enabled,omitempty"`
+	VideoPrimaryUseCase        *string      `json:"video_primary_use_case,omitempty"`
+	WebhookUrl                 *string      `json:"webhook_url,omitempty"`
+	AllowedFlagReasons         *[]string    `json:"allowed_flag_reasons,omitempty"`
+	EventHooks                 *[]EventHook `json:"event_hooks,omitempty"`
+	ImageModerationBlockLabels *[]string    `json:"image_moderation_block_labels,omitempty"`
+	ImageModerationLabels      *[]string    `json:"image_moderation_labels,omitempty"`
+	UserSearchDisallowedRoles  *[]string    `json:"user_search_disallowed_roles,omitempty"`
+	// The call types the daily livestream digest covers: names of the app's call types, without duplicates. Replaces the stored list as a whole. Cannot be empty while the digest is on
+	VideoDailyDigestCallTypes *[]string       `json:"video_daily_digest_call_types,omitempty"`
+	WebhookEvents             *[]string       `json:"webhook_events,omitempty"`
+	ActivityMetricsConfig     *map[string]int `json:"activity_metrics_config,omitempty"`
 	// Settings for the moderation agent reviewer, which reviews moderation outcomes and proposes or applies an action.
 	AgentReview           *AgentReviewSettingsPayload   `json:"agent_review,omitempty"`
 	ApnConfig             *APNConfig                    `json:"apn_config,omitempty"`
