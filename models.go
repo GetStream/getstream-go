@@ -319,6 +319,8 @@ type ActivityFeedbackResponse struct {
 type ActivityFilterConfig struct {
 	// When true, activities authored by the feed owner are excluded from feed reads
 	ExcludeOwnerActivities *bool `json:"exclude_owner_activities,omitempty"`
+	// When true, activities the requesting user hid are kept in this group's feed reads and returned with hidden: true
+	IncludeViewerHidden *bool `json:"include_viewer_hidden,omitempty"`
 }
 
 // Emitted when activities are marked as read, seen, or watched.
