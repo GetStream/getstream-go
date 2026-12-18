@@ -809,7 +809,7 @@ func (c *VideoClient) QueryAggregateCallStats(ctx context.Context, request *Quer
 	return res, err
 }
 
-// Returns the app's per-broadcast daily digest bundle for one UTC day, with an explicit readiness status (ready, pending, failed, future_date, expired, not_enabled). Payload keys are only present when status is ready. view=summary drops the per-minute audience series (a 5-minute curve replaces it), view=rollup returns the day-level rollup only, and call_session_id limits the response to one broadcast.
+// Returns the app's per-broadcast daily digest bundle for one UTC day, with an explicit readiness status (ready, pending, failed, future_date, expired, not_enabled, over_session_cap, over_time_limit, response_too_large). Payload keys are only present when status is ready. view=summary drops the per-minute audience series (a 5-minute curve replaces it), view=rollup returns the day-level rollup only, and call_session_id limits the response to one broadcast. over_session_cap: the day had more call sessions than the digest is built for; over_time_limit: building the day's digest took too long and was stopped; neither is retried. response_too_large: the requested summary, rollup or call_session_id view is over 10 MiB; ask for a smaller one (view=rollup, or one call_session_id). Statuses may be added; treat an unknown one as not ready.
 func (c *VideoClient) GetDailyDigest(ctx context.Context, request *GetDailyDigestRequest) (*StreamResponse[GetDailyDigestResponse], error) {
 	var result GetDailyDigestResponse
 	params := extractQueryParams(request)
