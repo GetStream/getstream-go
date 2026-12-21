@@ -972,31 +972,43 @@ type AgentReviewResponse struct {
 	AgentSessionID *string `json:"agent_session_id,omitempty"`
 	// The agent's confidence in its recommended action, from 0 to 1
 	Confidence *float64 `json:"confidence,omitempty"`
+	// Low, medium or high confidence in this recommendation.
+	ConfidenceLevel *string `json:"confidence_level,omitempty"`
 	// Whether the flag is supported, a likely false positive, or uncertain
 	FlagAssessment *string `json:"flag_assessment,omitempty"`
 	// True when Nora saw the full context of the item. Set once the review is done
 	FullContext *bool `json:"full_context,omitempty"`
+	// What a moderator should check beyond handling this message.
+	Investigation *string `json:"investigation,omitempty"`
 	// Model route that produced this review
 	ModelRoute *string `json:"model_route,omitempty"`
 	// Whether the moderator who acted after the review agreed with Nora. Absent until a moderator acts
 	ModeratorAgreement *string `json:"moderator_agreement,omitempty"`
-	// Whether the moderator’s decisive content action agrees with Nora’s verdict
+	// Whether the moderator’s final content visibility matches Nora’s recommendation
 	ModeratorVerdictAgreement *string `json:"moderator_verdict_agreement,omitempty"`
+	// Visibility at review time.
+	OriginalVisibility *string `json:"original_visibility,omitempty"`
 	// What Nora did on the item. closed means Nora marked it reviewed
 	Outcome *string `json:"outcome,omitempty"`
 	// Why Nora chose the recommended action
 	Reason *string `json:"reason,omitempty"`
-	// Action the agent recommends for the item
+	// Content action for reviews without next_steps.
 	RecommendedAction *string `json:"recommended_action,omitempty"`
+	// allow, shadow_block or remove. Check next_steps before acting.
+	RecommendedVisibility *string `json:"recommended_visibility,omitempty"`
 	// Why the review was skipped or failed. Set when status is skipped or failed
 	SkipReason *string `json:"skip_reason,omitempty"`
 	// Short summary of the review
 	Summary *string `json:"summary,omitempty"`
 	// What Nora concluded about the item. Set once the review is done
 	Verdict *string `json:"verdict,omitempty"`
+	// Independent results for each supported classifier label. Excludes blocklists.
+	DetectionAssessments []NoraDetectionResponse `json:"detection_assessments,omitempty"`
 	// Per-label judgments, with the evidence the agent quoted
-	Judgments   []AgentReviewJudgmentResponse `json:"judgments,omitempty"`
-	SkipDetails *NoraSkipDetailsResponse      `json:"skip_details,omitempty"`
+	Judgments []AgentReviewJudgmentResponse `json:"judgments,omitempty"`
+	// Recommended moderator steps. Investigation can accompany any step, including mark_reviewed when content should stay as it is.
+	NextSteps   []string                 `json:"next_steps,omitempty"`
+	SkipDetails *NoraSkipDetailsResponse `json:"skip_details,omitempty"`
 	// Token usage reported for this review
 	Usage map[string]any `json:"usage,omitempty"`
 }
@@ -1045,22 +1057,32 @@ type AgentReviewSummaryResponse struct {
 	Confidence float64 `json:"confidence"`
 	// done, failed, or skipped
 	Status string `json:"status"`
+	// Low, medium or high confidence in this recommendation.
+	ConfidenceLevel *string `json:"confidence_level,omitempty"`
 	// Whether the flag matches the content. Set once the review is done
 	FlagAssessment *string `json:"flag_assessment,omitempty"`
 	// True when Nora saw the full context of the item. Set once the review is done
 	FullContext *bool `json:"full_context,omitempty"`
 	// Whether the moderator who acted after the review agreed with Nora. Absent until a moderator acts
 	ModeratorAgreement *string `json:"moderator_agreement,omitempty"`
-	// Whether the moderator’s decisive content action agrees with Nora’s verdict
+	// Whether the moderator’s final content visibility matches Nora’s recommendation
 	ModeratorVerdictAgreement *string `json:"moderator_verdict_agreement,omitempty"`
+	// Visibility at review time.
+	OriginalVisibility *string `json:"original_visibility,omitempty"`
 	// What Nora did on the item. closed means Nora marked it reviewed
 	Outcome *string `json:"outcome,omitempty"`
-	// The action Nora recommends. Set once the review is done
+	// Content action for reviews without next_steps.
 	RecommendedAction *string `json:"recommended_action,omitempty"`
+	// allow, shadow_block or remove. Check next_steps before acting.
+	RecommendedVisibility *string `json:"recommended_visibility,omitempty"`
 	// Why the review was skipped or failed. Set when status is skipped or failed
 	SkipReason *string `json:"skip_reason,omitempty"`
 	// What Nora concluded about the item. Set once the review is done
-	Verdict     *string                  `json:"verdict,omitempty"`
+	Verdict *string `json:"verdict,omitempty"`
+	// Independent results for each supported classifier label. Excludes blocklists.
+	DetectionAssessments []NoraDetectionResponse `json:"detection_assessments,omitempty"`
+	// Recommended moderator steps. Investigation can accompany any step, including mark_reviewed when content should stay as it is.
+	NextSteps   []string                 `json:"next_steps,omitempty"`
 	SkipDetails *NoraSkipDetailsResponse `json:"skip_details,omitempty"`
 }
 
@@ -11512,6 +11534,15 @@ type NetworkMetricsReportResponse struct {
 type NoiseCancellationSettings struct {
 	// Whether a call feature is available, disabled, or turned on automatically.
 	Mode FeatureActivationMode `json:"mode"`
+}
+
+type NoraDetectionResponse struct {
+	// Whether Nora agrees with this label. One of correct, incorrect or unsure.
+	Assessment string `json:"assessment"`
+	// Classifier that produced the label.
+	Engine string `json:"engine"`
+	// Original classifier label.
+	Label string `json:"label"`
 }
 
 // What a Nora insight card is based on and the change it proposes
