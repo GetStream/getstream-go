@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. Releases are automated by [release-please](https://github.com/googleapis/release-please); see [Conventional Commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [8.8.0](https://github.com/GetStream/getstream-go/compare/v8.7.0...v8.8.0) (2026-12-21)
+
+
+### Features
+
+* add call_types to GetDailyDigestResponse ([706537f](https://github.com/GetStream/getstream-go/commit/706537f320415b2308e27d65e015d80c7a388946))
+* add content_sha256 to NoraEvidenceItem ([cee2833](https://github.com/GetStream/getstream-go/commit/cee2833c9641f41dee7072d10cac7db54f1dd1b0))
+* add GetCallTypeSessionCounts ([a0be43c](https://github.com/GetStream/getstream-go/commit/a0be43cf9c8eb66a2874e0f1e7fb782592fa2511))
+* add include_viewer_hidden to ActivityFilterConfig ([736caeb](https://github.com/GetStream/getstream-go/commit/736caeb7834930003d01d1ee7752b352e9d63ec6))
+* add joined_at to RingTargetResponse ([c36d977](https://github.com/GetStream/getstream-go/commit/c36d977904650f6b9af713ca6a19eddc960119eb))
+* add model to CallTranscription ([a0be43c](https://github.com/GetStream/getstream-go/commit/a0be43cf9c8eb66a2874e0f1e7fb782592fa2511))
+* add next, pagination, prev to QueryChannelsRequest ([4a9158d](https://github.com/GetStream/getstream-go/commit/4a9158d9c96556996d18a46826b9b6e499763d61))
+* add next, prev to QueryChannelsResponse ([4a9158d](https://github.com/GetStream/getstream-go/commit/4a9158d9c96556996d18a46826b9b6e499763d61))
+* add ring_id to GetOrCreateCallResponse ([c36d977](https://github.com/GetStream/getstream-go/commit/c36d977904650f6b9af713ca6a19eddc960119eb))
+* add transcoding to CallSettingsRequest ([c36d977](https://github.com/GetStream/getstream-go/commit/c36d977904650f6b9af713ca6a19eddc960119eb))
+* add transcoding to CallSettingsResponse ([c36d977](https://github.com/GetStream/getstream-go/commit/c36d977904650f6b9af713ca6a19eddc960119eb))
+* add video_daily_digest_call_types, video_daily_digest_enabled to AppResponseFields ([706537f](https://github.com/GetStream/getstream-go/commit/706537f320415b2308e27d65e015d80c7a388946))
+* add video_daily_digest_call_types, video_daily_digest_enabled to UpdateAppRequest ([706537f](https://github.com/GetStream/getstream-go/commit/706537f320415b2308e27d65e015d80c7a388946))
+
 ## [8.7.0](https://github.com/GetStream/getstream-go/compare/v8.6.0...v8.7.0) (2026-12-16)
 
 
