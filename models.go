@@ -3396,6 +3396,7 @@ type CallTranscription struct {
 	StartTime  Timestamp `json:"start_time"`
 	Url        string    `json:"url"`
 	Language   *string   `json:"language,omitempty"`
+	Model      *string   `json:"model,omitempty"`
 	Translated *bool     `json:"translated,omitempty"`
 }
 
@@ -3484,6 +3485,20 @@ type CallTypeResponse struct {
 
 type CallTypeRuleParameters struct {
 	CallType *string `json:"call_type,omitempty"`
+}
+
+// One call type's call session counts over the window
+type CallTypeSessionCounts struct {
+	// Sessions that look like a broadcast: at least one publisher, at least three participants, and no more publishers than half of the participants
+	BroadcastLikeSessions int `json:"broadcast_like_sessions"`
+	// The call type name
+	CallType string `json:"call_type"`
+	// Number of UTC days in the window with at least one session
+	DaysWithSessions int `json:"days_with_sessions"`
+	// Sessions of the busiest single UTC day in the window
+	MaxDailySessions int `json:"max_daily_sessions"`
+	// Call sessions that ended in the window
+	Sessions int `json:"sessions"`
 }
 
 // This event is sent when a call is updated, clients should use this update the local state of the call.
@@ -8275,6 +8290,19 @@ type GetCallTypeResponse struct {
 	NotificationSettings NotificationSettingsResponse `json:"notification_settings"`
 	Settings             CallSettingsResponse         `json:"settings"`
 	ExternalStorage      *string                      `json:"external_storage,omitempty"`
+}
+
+// The app's call types with their call session counts over the last 30 UTC days
+type GetCallTypeSessionCountsResponse struct {
+	// How many days of the window have been counted. Counts run once a day after the day closes, so 0 means no counts yet and a call type's zeros only mean no sessions for the days counted
+	CountedDays int    `json:"counted_days"`
+	Duration    string `json:"duration"`
+	// First UTC day of the window, YYYY-MM-DD
+	FirstDay string `json:"first_day"`
+	// Last UTC day of the window (yesterday), YYYY-MM-DD
+	LastDay string `json:"last_day"`
+	// Every call type of the app, built-in ones included, plus any other call type with sessions in the window. Sorted by sessions, most first
+	CallTypes []CallTypeSessionCounts `json:"call_types"`
 }
 
 // Basic response information
