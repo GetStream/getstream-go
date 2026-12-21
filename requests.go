@@ -4231,6 +4231,8 @@ type QueryAggregateCallStatsRequest struct {
 	To          *string   `json:"to,omitempty"`
 	ReportTypes *[]string `json:"report_types,omitempty"`
 }
+type GetCallTypeSessionCountsRequest struct {
+}
 type GetDailyDigestRequest struct {
 	Date          *string `json:"-" query:"date"`
 	TargetAppID   *string `json:"-" query:"target_app_id"`
