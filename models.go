@@ -6514,6 +6514,18 @@ type EdgeResponse struct {
 	Yellow             int     `json:"yellow"`
 }
 
+// Configuration for editing the text of an activity or comment. Only text changes; author, custom data and attachments are kept.
+type EditContentRequestPayload struct {
+	// New text for the activity or comment, at most 10,000 characters
+	Text string `json:"text"`
+	// ID of the activity or comment to edit (alternative to item_id)
+	EntityID *string `json:"entity_id,omitempty"`
+	// Type of the entity. Optional: edit_activity takes only stream:feeds:v3:activity and edit_comment only stream:feeds:v3:comment, which are also the defaults
+	EntityType *string `json:"entity_type,omitempty"`
+	// Reason for the edit
+	Reason *string `json:"reason,omitempty"`
+}
+
 type EgressHLSResponse struct {
 	PlaylistUrl string `json:"playlist_url"`
 	Status      string `json:"status"`

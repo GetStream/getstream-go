@@ -3258,7 +3258,7 @@ type UpsertSetupSessionRequest struct {
 	SetupData *map[string]any `json:"setup_data,omitempty"`
 }
 type SubmitActionRequest struct {
-	// Type of moderation action to perform. One of: mark_reviewed, delete_message, delete_activity, delete_comment, delete_reaction, delete_poll, delete_poll_option, delete_poll_answer, ban, custom, unban, restore, delete_user, delete_user_messages, unblock, block, shadow_block, unmask, kick_user, end_call, escalate, de_escalate, agent_recommendation
+	// Type of moderation action to perform. One of: mark_reviewed, delete_message, delete_activity, delete_comment, edit_activity, edit_comment, delete_reaction, delete_poll, delete_poll_option, delete_poll_answer, ban, custom, unban, restore, delete_user, delete_user_messages, unblock, block, shadow_block, unmask, kick_user, end_call, escalate, de_escalate, agent_recommendation
 	ActionType string `json:"action_type"`
 	// UUID of the appeal to act on (required for reject_appeal, optional for other actions)
 	AppealID *string `json:"appeal_id,omitempty"`
@@ -3291,6 +3291,10 @@ type SubmitActionRequest struct {
 	DeleteUser *DeleteUserRequestPayload `json:"delete_user,omitempty"`
 	// Configuration for deleting all of a user's chat messages without banning them or deleting their account
 	DeleteUserMessages *DeleteUserMessagesRequestPayload `json:"delete_user_messages,omitempty"`
+	// Configuration for editing the text of an activity or comment. Only text changes; author, custom data and attachments are kept.
+	EditActivity *EditContentRequestPayload `json:"edit_activity,omitempty"`
+	// Configuration for editing the text of an activity or comment. Only text changes; author, custom data and attachments are kept.
+	EditComment *EditContentRequestPayload `json:"edit_comment,omitempty"`
 	// Configuration for escalation action
 	Escalate *EscalatePayload `json:"escalate,omitempty"`
 	Flag     *FlagRequest     `json:"flag,omitempty"`
