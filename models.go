@@ -3176,9 +3176,11 @@ type CallSettings struct {
 }
 
 type CallSettingsRequest struct {
-	Audio               *AudioSettingsRequest               `json:"audio,omitempty"`
-	Backstage           *BackstageSettingsRequest           `json:"backstage,omitempty"`
-	Broadcasting        *BroadcastSettingsRequest           `json:"broadcasting,omitempty"`
+	Audio        *AudioSettingsRequest     `json:"audio,omitempty"`
+	Backstage    *BackstageSettingsRequest `json:"backstage,omitempty"`
+	Broadcasting *BroadcastSettingsRequest `json:"broadcasting,omitempty"`
+	// Controls how viewers receive a livestream
+	Delivery            *DeliverySettingsRequest            `json:"delivery,omitempty"`
 	Encryption          *EncryptionSettingsRequest          `json:"encryption,omitempty"`
 	FrameRecording      *FrameRecordingSettingsRequest      `json:"frame_recording,omitempty"`
 	Geofencing          *GeofenceSettingsRequest            `json:"geofencing,omitempty"`
@@ -3221,8 +3223,10 @@ type CallSettingsResponse struct {
 	Transcoding   TranscodingSettingsResponse   `json:"transcoding"`
 	Transcription TranscriptionSettingsResponse `json:"transcription"`
 	Video         VideoSettingsResponse         `json:"video"`
-	ExtraOpts     map[string]any                `json:"extra_opts,omitempty"`
-	Ingress       *IngressSettingsResponse      `json:"ingress,omitempty"`
+	// DeliverySettings is the payload for how viewers receive a livestream
+	Delivery  *DeliverySettingsResponse `json:"delivery,omitempty"`
+	ExtraOpts map[string]any            `json:"extra_opts,omitempty"`
+	Ingress   *IngressSettingsResponse  `json:"ingress,omitempty"`
 }
 
 // CallStateResponseFields is the payload for call state response
@@ -6390,6 +6394,18 @@ type DeliveredMessagePayload struct {
 // The settings for the delivery receipt events.
 type DeliveryReceiptsResponse struct {
 	Enabled bool `json:"enabled"`
+}
+
+// Controls how viewers receive a livestream
+type DeliverySettingsRequest struct {
+	// Range of WebRTC viewers to keep before new viewers get HLS. Applies while the call broadcasts HLS, to viewers whose SDK joins with HLS playback enabled. Viewers already on WebRTC are never moved
+	WebrtcViewers *WebRTCViewersSettingsRequest `json:"webrtc_viewers,omitempty"`
+}
+
+// DeliverySettings is the payload for how viewers receive a livestream
+type DeliverySettingsResponse struct {
+	// Range of WebRTC viewers kept before new viewers get HLS, as stored: a field that was not set is absent
+	WebrtcViewers *WebRTCViewersSettingsResponse `json:"webrtc_viewers,omitempty"`
 }
 
 type DeliveryZoneSegment struct {
@@ -18175,6 +18191,26 @@ type WSEvent struct {
 	Thread        *ThreadResponse       `json:"thread,omitempty"`
 	// User response object
 	User *UserResponse `json:"user,omitempty"`
+}
+
+// Range of WebRTC viewers to keep before new viewers get HLS. Applies while the call broadcasts HLS, to viewers whose SDK joins with HLS playback enabled. Viewers already on WebRTC are never moved
+type WebRTCViewersSettingsRequest struct {
+	// Whether the range is on. Defaults to true when webrtc_viewers is sent
+	Enabled *bool `json:"enabled,omitempty"`
+	// New viewers get HLS once the call has this many WebRTC participants. Must be greater than or equal to min. Approximate when many viewers join at once. When omitted, Stream decides for each new viewer above min. Stream has its own limit above min, so a high max does not keep more viewers on WebRTC: raise min for that
+	Max *int `json:"max,omitempty"`
+	// New viewers join over WebRTC while the call has fewer WebRTC participants than this, except a viewer whose SDK asks for HLS after a failed WebRTC join. Defaults to 500
+	Min *int `json:"min,omitempty"`
+}
+
+// Range of WebRTC viewers kept before new viewers get HLS, as stored: a field that was not set is absent
+type WebRTCViewersSettingsResponse struct {
+	// Whether the range is on. True when absent
+	Enabled *bool `json:"enabled,omitempty"`
+	// New viewers get HLS once the call has this many WebRTC participants. When absent, Stream decides for each new viewer above min. Stream has its own limit above min, so a high max does not keep more viewers on WebRTC: raise min for that
+	Max *int `json:"max,omitempty"`
+	// New viewers join over WebRTC while the call has fewer WebRTC participants than this, except a viewer whose SDK asks for HLS after a failed WebRTC join. 500 when absent
+	Min *int `json:"min,omitempty"`
 }
 
 type WebhookFailoverConfig struct {
