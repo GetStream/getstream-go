@@ -3222,7 +3222,7 @@ type QueryReviewQueueRequest struct {
 	Limit                      *int  `json:"limit,omitempty"`
 	// Number of items to lock (1-25)
 	LockCount *int `json:"lock_count,omitempty"`
-	// Duration for which items should be locked
+	// How long the items stay locked, in seconds. Defaults to 300 (5 minutes). Locks last at most 24 hours (86400), and longer durations are reduced to that. Numbers of 1,000,000 and above are read as nanoseconds (legacy).
 	LockDuration *int `json:"lock_duration,omitempty"`
 	// Whether to lock items for review (true), unlock items (false), or just fetch (nil)
 	LockItems *bool   `json:"lock_items,omitempty"`
