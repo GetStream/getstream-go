@@ -2015,6 +2015,8 @@ type ChangeFeedVisibilityRequest struct {
 	PendingFollowsAction *string `json:"pending_follows_action,omitempty"`
 }
 type GetFeedCountsRequest struct {
+	IncludeVisibleActivityCount *bool   `json:"-" query:"include_visible_activity_count"`
+	UserID                      *string `json:"-" query:"user_id"`
 }
 type UpdateFeedMembersRequest struct {
 	// Type of update operation to perform. One of: upsert, remove, set
