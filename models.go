@@ -6706,6 +6706,8 @@ type EnrichmentOptions struct {
 	IncludeReasons *bool `json:"include_reasons,omitempty"`
 	// Default: false. When true, includes score_vars in activity responses containing variable values used at ranking time.
 	IncludeScoreVars *bool `json:"include_score_vars,omitempty"`
+	// Default: false. When true, the response includes visible_activity_count: the activities the user can see, which excludes other users' shadowed activities (client-side, the session user's own are kept; server-side, those of user_id; without a user, every shadowed activity is excluded). Costs one extra query when the feed has shadowed activities. First page only. Ignored with skip_all.
+	IncludeVisibleActivityCount *bool `json:"include_visible_activity_count,omitempty"`
 	// Default: false. When true, skips all activity enrichments.
 	SkipActivity *bool `json:"skip_activity,omitempty"`
 	// Default: false. When true, skips enriching collections on activities.
@@ -7335,6 +7337,8 @@ type FeedResponse struct {
 	DeletedAt *Timestamp `json:"deleted_at,omitempty"`
 	// Visibility setting for the feed
 	Visibility *FeedVisibility `json:"visibility,omitempty"`
+	// Number of activities in the feed the user can see: shadowed activities are excluded, except the user's own (activity_count includes them all). Only returned when the request sets include_visible_activity_count.
+	VisibleActivityCount *int `json:"visible_activity_count,omitempty"`
 	// Tags used for filtering feeds
 	FilterTags []string `json:"filter_tags,omitempty"`
 	// Capabilities the current user has for this feed
@@ -7381,6 +7385,8 @@ type FeedSuggestionResponse struct {
 	RecommendationScore *float64   `json:"recommendation_score,omitempty"`
 	// Visibility setting for the feed
 	Visibility *FeedVisibility `json:"visibility,omitempty"`
+	// Number of activities in the feed the user can see: shadowed activities are excluded, except the user's own (activity_count includes them all). Only returned when the request sets include_visible_activity_count.
+	VisibleActivityCount *int `json:"visible_activity_count,omitempty"`
 	// Tags used for filtering feeds
 	FilterTags []string `json:"filter_tags,omitempty"`
 	// Capabilities the current user has for this feed
@@ -8540,6 +8546,8 @@ type GetFeedCountsResponse struct {
 	Duration     string `json:"duration"`
 	// Sum of activity_count and comment_count
 	TotalCount int `json:"total_count"`
+	// Number of activities in the feed the user can see: shadowed activities are excluded, except the user's own (activity_count includes them all). Only returned when the request sets include_visible_activity_count.
+	VisibleActivityCount *int `json:"visible_activity_count,omitempty"`
 }
 
 type GetFeedGroupResponse struct {
