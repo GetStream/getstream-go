@@ -28,6 +28,7 @@ type AIImageConfig struct {
 	OcrRules         []OCRRule            `json:"ocr_rules,omitempty"`
 	OcrSeverityRules []BodyguardRule      `json:"ocr_severity_rules,omitempty"`
 	Rules            []AWSRekognitionRule `json:"rules,omitempty"`
+	LlmConfig        *LLMConfig           `json:"llm_config,omitempty"`
 }
 
 type AIImageLabelDefinition struct {
@@ -5028,6 +5029,8 @@ type CheckResponse struct {
 	LlmReasoningEffort *string `json:"llm_reasoning_effort,omitempty"`
 	// ID of the running moderation task
 	TaskID *string `json:"task_id,omitempty"`
+	// Whether each image in the payload was actually moderated, in request order. An image that could not be fetched or decoded does not change recommended_action, so check this list before treating keep as safe. Omitted when no image moderation applies: the policy does not moderate images, it only has text (OCR) rules and the app has no engine to run them, or the user has bypass_moderation
+	ImageChecks []ImageCheckResponse `json:"image_checks,omitempty"`
 	// Score (0-100) of each policy intent topic against this request's text, in policy order (test mode only; omitted when the policy has no topics or scoring failed)
 	IntentScores []IntentScoreResponse `json:"intent_scores,omitempty"`
 	// All moderation rules triggered by this check (content, user, and call rules), with their resolved actions
@@ -7749,7 +7752,7 @@ type FilterConfigResponse struct {
 	LlmLabels []string `json:"llm_labels"`
 	// AI image moderation labels available as filter values. Reflects the app's effective image taxonomy: custom Bodyguard taxonomy when enabled, otherwise the standard L1 label set.
 	AiImageLabels []string `json:"ai_image_labels,omitempty"`
-	// Labels the image OCR pipeline can flag, available as filter values on the `label` field under the ai_image category. The app's LLM labels when LLM configurability is enabled, otherwise the AI text labels. OCR and image-classification labels share the `label` field, so a name present in both matches either.
+	// Labels the image OCR pipeline can flag, available as filter values on the `label` field under the ai_image category. The app's LLM labels plus the labels of the policies' ai_image_config.llm_config when LLM configurability is enabled, otherwise the AI text labels. OCR and image-classification labels share the `label` field, so a name present in both matches either.
 	AiImageOcrLabels []string `json:"ai_image_ocr_labels,omitempty"`
 	// AI text moderation labels available as filter values
 	AiTextLabels []string `json:"ai_text_labels,omitempty"`
@@ -9095,6 +9098,16 @@ type IPFlagCountRuleParameters struct {
 	TimeWindow *string  `json:"time_window,omitempty"`
 	HarmLabels []string `json:"harm_labels,omitempty"`
 	Severities []string `json:"severities,omitempty"`
+}
+
+// Whether one image of a moderation check was actually moderated
+type ImageCheckResponse struct {
+	// checked: the image was moderated. not_checked: it could not be moderated, or nothing flagged it and the policy's text or QR code rules could not run on it, see reason. pending: it is moderated asynchronously; the result is in the moderation_check.completed event, which is not sent if the background check is dropped. More values may be added
+	Status string `json:"status"`
+	// Image URL as sent in moderation_payload.images
+	Url string `json:"url"`
+	// Why the image was not checked: invalid_url, fetch_failed (network error or a status other than 200), unsupported_format (not a JPEG, PNG, GIF, WebP or SVG), decode_failed (corrupt image), image_too_large, moderation_failed (the moderation engine failed) or skipped (the rest of the content was bounced first). More values may be added
+	Reason *string `json:"reason,omitempty"`
 }
 
 type ImageContentParameters struct {
@@ -11069,6 +11082,8 @@ type ModerationCheckCompletedEvent struct {
 	Custom            map[string]any `json:"custom"`
 	Type              string         `json:"type"`
 	ReceivedAt        *Timestamp     `json:"received_at,omitempty"`
+	// Whether each image was actually moderated. Omitted when the policy does not moderate images, and when the images are still being moderated in the background: text and images, video and audio each send their own event, and the event for the images has this list
+	ImageChecks []ImageCheckResponse `json:"image_checks,omitempty"`
 	// Content payload for moderation
 	ModerationPayload *ModerationPayloadResponse `json:"moderation_payload,omitempty"`
 }
