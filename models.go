@@ -15613,7 +15613,9 @@ type SearchResponse struct {
 }
 
 type SearchResult struct {
-	Message *SearchResultMessage `json:"message,omitempty"`
+	// Lowercased, deduplicated terms from the message text that matched the search query. Clients should highlight whole-word occurrences ignoring case, treating punctuation (including `_`, but not apostrophes) as a separator, and use plain substring matching for languages written without spaces (Chinese, Japanese, Thai).
+	MatchedTerms []string             `json:"matched_terms,omitempty"`
+	Message      *SearchResultMessage `json:"message,omitempty"`
 }
 
 type SearchResultMessage struct {
