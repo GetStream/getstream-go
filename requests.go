@@ -987,8 +987,9 @@ type GetRetentionPolicyRequest struct {
 type SetRetentionPolicyRequest struct {
 	MaxAgeHours int `json:"max_age_hours"`
 	// What a retention policy applies to.
-	Policy      RetentionPolicyType `json:"policy"`
-	ChannelType *string             `json:"channel_type,omitempty"`
+	Policy           RetentionPolicyType `json:"policy"`
+	ChannelType      *string             `json:"channel_type,omitempty"`
+	SkipNotification *bool               `json:"skip_notification,omitempty"`
 }
 type DeleteRetentionPolicyRequest struct {
 	// What a retention policy applies to.
@@ -3041,7 +3042,7 @@ type LabelsRequest struct {
 	ContentType *string `json:"content_type,omitempty"`
 	// When true, run moderation and return labels without persisting the result. Useful for one-off checks (e.g. UI testers) that should not be recorded in the stored history.
 	DryRun *bool `json:"dry_run,omitempty"`
-	// Optional moderation policy key (max 128 chars). For username moderation, set this to a policy whose key starts with 'username:' (e.g. 'username:default') to opt into the low-latency fast-path: blocklists (customer + Stream-managed defaults) short-circuit the LLM, and the LLM fallback uses gpt-4o-mini (overridable via moderation_settings.llm_username_model) with a 24h Valkey verdict cache. Without a 'username:' prefix the request falls through to the standard Bodyguard Analyze v1 username path.
+	// Optional moderation policy key (max 128 chars). For username moderation, set this to a policy whose key starts with 'username:' (e.g. 'username:default') to opt into the low-latency fast-path: blocklists (customer + Stream-managed defaults) short-circuit the LLM, and the LLM fallback uses gpt-6-luna (overridable via moderation_settings.llm_username_model) with a 24h Valkey verdict cache. Without a 'username:' prefix the request falls through to the standard Bodyguard Analyze v1 username path.
 	Policy *string `json:"policy,omitempty"`
 	// Optional customer-supplied user identifier for the content author (max 256 chars). Enables filtering stored results by user_id.
 	UserID *string `json:"user_id,omitempty"`
