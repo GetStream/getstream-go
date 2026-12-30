@@ -954,6 +954,26 @@ type AgentReviewAgreementResponse struct {
 	Reviewed  int `json:"reviewed"`
 }
 
+type AgentReviewDayResponse struct {
+	// Actions Nora applied
+	Applied int `json:"applied"`
+	// UTC review date in YYYY-MM-DD format
+	Date string `json:"date"`
+	// Items Nora escalated
+	Escalated int `json:"escalated"`
+	// Reviews that failed permanently
+	Failed int `json:"failed"`
+	// Queue items found by sampling
+	PossibleFalseNegatives int `json:"possible_false_negatives"`
+	// Reviews skipped
+	Skipped int `json:"skipped"`
+	// Last successful daily refresh
+	UpdatedAt Timestamp `json:"updated_at"`
+	// Completed reviews by task on this date
+	Tasks           []AgentReviewTaskStatusResponse `json:"tasks"`
+	ReviewAgreement AgentReviewAgreementResponse    `json:"review_agreement"`
+}
+
 type AgentReviewJudgmentResponse struct {
 	// Why the agent matched this label
 	Explanation *string `json:"explanation,omitempty"`
@@ -1109,7 +1129,7 @@ type AgentReviewTaskStatusResponse struct {
 	FalsePositive int `json:"false_positive"`
 	// Harmful snapshot keeps in this task
 	MissedHarm int `json:"missed_harm"`
-	// Reviews of this task that finished in the last 7 days
+	// Reviews of this task that finished in the reporting period
 	Reviewed int `json:"reviewed"`
 	// Reviews needing moderator judgment in this task
 	Uncertain int `json:"uncertain"`
@@ -8265,6 +8285,10 @@ type GetAgentReviewStatusResponse struct {
 	Violation int `json:"violation"`
 	// Why the latest review failed. Absent unless that review failed
 	LastError *string `json:"last_error,omitempty"`
+	// The current seven-day window is still being populated
+	StatsPending *bool `json:"stats_pending,omitempty"`
+	// Up to 90 UTC days of published task and agreement counts
+	Daily []AgentReviewDayResponse `json:"daily,omitempty"`
 	// Reviewed per agent_review task, one entry per task type. Absent while the agent reviewer is off
 	Tasks           []AgentReviewTaskStatusResponse `json:"tasks,omitempty"`
 	ReviewAgreement *AgentReviewAgreementResponse   `json:"review_agreement,omitempty"`
@@ -14869,12 +14893,14 @@ type RuleBuilderCondition struct {
 	ImageContentParams               *ImageContentParameters               `json:"image_content_params,omitempty"`
 	ImageRuleParams                  *ImageRuleParameters                  `json:"image_rule_params,omitempty"`
 	// intent_rule params: policy intent topic label and the minimum final score (1-100) that fires the condition
-	IntentRuleParams                *IntentRuleParameters                `json:"intent_rule_params,omitempty"`
-	IpContentCountRuleParams        *IPContentCountRuleParameters        `json:"ip_content_count_rule_params,omitempty"`
-	IpFlagCountRuleParams           *IPFlagCountRuleParameters           `json:"ip_flag_count_rule_params,omitempty"`
-	KeyframeOcrRuleParams           *KeyframeOCRRuleParameters           `json:"keyframe_ocr_rule_params,omitempty"`
-	KeyframeRuleParams              *KeyframeRuleParameters              `json:"keyframe_rule_params,omitempty"`
-	OcrContentParams                *OCRContentParameters                `json:"ocr_content_params,omitempty"`
+	IntentRuleParams         *IntentRuleParameters         `json:"intent_rule_params,omitempty"`
+	IpContentCountRuleParams *IPContentCountRuleParameters `json:"ip_content_count_rule_params,omitempty"`
+	IpFlagCountRuleParams    *IPFlagCountRuleParameters    `json:"ip_flag_count_rule_params,omitempty"`
+	KeyframeOcrRuleParams    *KeyframeOCRRuleParameters    `json:"keyframe_ocr_rule_params,omitempty"`
+	KeyframeRuleParams       *KeyframeRuleParameters       `json:"keyframe_rule_params,omitempty"`
+	OcrContentParams         *OCRContentParameters         `json:"ocr_content_params,omitempty"`
+	// split_message params: how a user's recent short messages in a channel are joined, and the blocklists and LLM labels the joined text is matched against
+	SplitMessageParams              *SplitMessageParameters              `json:"split_message_params,omitempty"`
 	TextContentParams               *TextContentParameters               `json:"text_content_params,omitempty"`
 	TextRuleParams                  *TextRuleParameters                  `json:"text_rule_params,omitempty"`
 	UserChannelBanCountParams       *UserChannelBanCountRuleParameters   `json:"user_channel_ban_count_params,omitempty"`
@@ -16040,6 +16066,16 @@ type SourceInterruption struct {
 type SpeechSegmentConfig struct {
 	MaxSpeechCaptionMs *int `json:"max_speech_caption_ms,omitempty"`
 	SilenceDurationMs  *int `json:"silence_duration_ms,omitempty"`
+}
+
+// split_message params: how a user's recent short messages in a channel are joined, and the blocklists and LLM labels the joined text is matched against
+type SplitMessageParameters struct {
+	ActionAllMessages *bool             `json:"action_all_messages,omitempty"`
+	MaxFragmentLength *int              `json:"max_fragment_length,omitempty"`
+	MinMessages       *int              `json:"min_messages,omitempty"`
+	TimeWindow        *string           `json:"time_window,omitempty"`
+	BlocklistMatch    []string          `json:"blocklist_match,omitempty"`
+	LlmHarmLabels     map[string]string `json:"llm_harm_labels,omitempty"`
 }
 
 // Basic response information
