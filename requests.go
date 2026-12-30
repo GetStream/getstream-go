@@ -783,11 +783,15 @@ type GetMessageRequest struct {
 type UpdateMessageRequest struct {
 	// Message data for creating or updating a message
 	Message MessageRequest `json:"message"`
+	// If true, forces moderation to run for server-side requests. By default, server-side requests skip moderation. Client-side requests always run moderation regardless of this field.
+	ForceModeration *bool `json:"force_moderation,omitempty"`
 	// Skip enrich URL
 	SkipEnrichUrl *bool `json:"skip_enrich_url,omitempty"`
 	SkipPush      *bool `json:"skip_push,omitempty"`
 }
 type UpdateMessagePartialRequest struct {
+	// If true, forces moderation to run for server-side requests. By default, server-side requests skip moderation. Client-side requests always run moderation regardless of this field.
+	ForceModeration *bool `json:"force_moderation,omitempty"`
 	// Skip enriching the URL in the message
 	SkipEnrichUrl *bool   `json:"skip_enrich_url,omitempty"`
 	SkipPush      *bool   `json:"skip_push,omitempty"`
@@ -809,6 +813,8 @@ type RunMessageActionRequest struct {
 type CommitMessageRequest struct {
 }
 type EphemeralMessageUpdateRequest struct {
+	// If true, forces moderation to run for server-side requests. By default, server-side requests skip moderation. Client-side requests always run moderation regardless of this field.
+	ForceModeration *bool `json:"force_moderation,omitempty"`
 	// Skip enriching the URL in the message
 	SkipEnrichUrl *bool   `json:"skip_enrich_url,omitempty"`
 	SkipPush      *bool   `json:"skip_push,omitempty"`

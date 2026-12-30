@@ -1235,6 +1235,8 @@ type AppMessageCountParameters struct {
 
 // A type representing the app settings.
 type AppResponseFields struct {
+	// Whether AI moderation is enabled for the app's organization.
+	AiModerationEnabled   bool `json:"ai_moderation_enabled"`
 	AllowMultiUserDevices bool `json:"allow_multi_user_devices"`
 	// A boolean value determining if async url enrichment is enabled.
 	AsyncUrlEnrichEnabled bool `json:"async_url_enrich_enabled"`
