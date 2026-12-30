@@ -52,6 +52,7 @@ type AIVideoConfig struct {
 	OcrRules         []OCRRule            `json:"ocr_rules,omitempty"`
 	OcrSeverityRules []BodyguardRule      `json:"ocr_severity_rules,omitempty"`
 	Rules            []AWSRekognitionRule `json:"rules,omitempty"`
+	LlmConfig        *LLMConfig           `json:"llm_config,omitempty"`
 }
 
 type AIVideoConfigRequest struct {
@@ -62,6 +63,7 @@ type AIVideoConfigRequest struct {
 	Rules            []AWSRekognitionRule   `json:"rules,omitempty"`
 	AudioConfig      *AIAudioConfigRequest  `json:"audio_config,omitempty"`
 	KeyframeConfig   *KeyframeConfigRequest `json:"keyframe_config,omitempty"`
+	LlmConfig        *LLMConfig             `json:"llm_config,omitempty"`
 }
 
 type AIVideoConfigResponse struct {
@@ -72,6 +74,7 @@ type AIVideoConfigResponse struct {
 	OcrSeverityRules []BodyguardRule         `json:"ocr_severity_rules,omitempty"`
 	AudioConfig      *AIAudioConfigResponse  `json:"audio_config,omitempty"`
 	KeyframeConfig   *KeyframeConfigResponse `json:"keyframe_config,omitempty"`
+	LlmConfig        *LLMConfig              `json:"llm_config,omitempty"`
 }
 
 type APIError struct {
@@ -1172,7 +1175,7 @@ type AnalyzeResponse struct {
 	Duration string `json:"duration"`
 	// `complete` (all fields screened), `partial` (mix of verdicts and per-field errors), or `pending` (async).
 	Status string `json:"status"`
-	// ID of the LLM model that scored the content (e.g. gpt-4o-mini). Omitted when no LLM verdict was used (e.g. Bodyguard-only, or `pending`).
+	// ID of the LLM model that scored the content (e.g. gpt-6-luna). Omitted when no LLM verdict was used (e.g. Bodyguard-only, or `pending`).
 	LlmModel *string `json:"llm_model,omitempty"`
 	// reasoning_effort sent with the LLM request. Omitted when the request did not send one.
 	LlmReasoningEffort *string `json:"llm_reasoning_effort,omitempty"`
@@ -5023,7 +5026,7 @@ type CheckResponse struct {
 	RecommendedAction string `json:"recommended_action"`
 	// Status of the moderation check (completed or pending)
 	Status string `json:"status"`
-	// ID of the LLM model that produced the verdict (e.g. gpt-4o-mini). Omitted when no LLM ran synchronously (e.g. Bodyguard-only checks or async moderation)
+	// ID of the LLM model that produced the verdict (e.g. gpt-6-luna). Omitted when no LLM ran synchronously (e.g. Bodyguard-only checks or async moderation)
 	LlmModel *string `json:"llm_model,omitempty"`
 	// reasoning_effort sent with the LLM request that produced the verdict. Omitted when the request did not send one
 	LlmReasoningEffort *string `json:"llm_reasoning_effort,omitempty"`
