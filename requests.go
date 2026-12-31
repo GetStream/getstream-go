@@ -1916,7 +1916,7 @@ type CreateFeedGroupRequest struct {
 	DefaultVisibility *FeedVisibility `json:"default_visibility,omitempty"`
 	// Configuration for activity processors
 	ActivityProcessors *[]ActivityProcessorConfig `json:"activity_processors,omitempty"`
-	// Configuration for activity selectors
+	// Configuration for activity selectors. Logically identical selectors are rejected.
 	ActivitySelectors  *[]ActivitySelectorConfig `json:"activity_selectors,omitempty"`
 	ActivityFilter     *ActivityFilterConfig     `json:"activity_filter,omitempty"`
 	ActivityMarks      *ActivityMarksConfig      `json:"activity_marks,omitempty"`
@@ -2100,7 +2100,7 @@ type GetOrCreateFeedGroupRequest struct {
 	DefaultVisibility *FeedVisibility `json:"default_visibility,omitempty"`
 	// Configuration for activity processors
 	ActivityProcessors *[]ActivityProcessorConfig `json:"activity_processors,omitempty"`
-	// Configuration for activity selectors
+	// Configuration for activity selectors. Logically identical selectors are rejected.
 	ActivitySelectors  *[]ActivitySelectorConfig `json:"activity_selectors,omitempty"`
 	ActivityFilter     *ActivityFilterConfig     `json:"activity_filter,omitempty"`
 	ActivityMarks      *ActivityMarksConfig      `json:"activity_marks,omitempty"`
@@ -2120,7 +2120,7 @@ type UpdateFeedGroupRequest struct {
 	DefaultVisibility *FeedVisibility `json:"default_visibility,omitempty"`
 	// Configuration for activity processors
 	ActivityProcessors *[]ActivityProcessorConfig `json:"activity_processors,omitempty"`
-	// Configuration for activity selectors
+	// Configuration for activity selectors. Logically identical selectors are rejected.
 	ActivitySelectors  *[]ActivitySelectorConfig `json:"activity_selectors,omitempty"`
 	ActivityFilter     *ActivityFilterConfig     `json:"activity_filter,omitempty"`
 	ActivityMarks      *ActivityMarksConfig      `json:"activity_marks,omitempty"`
@@ -2138,7 +2138,7 @@ type ListFeedViewsRequest struct {
 type CreateFeedViewRequest struct {
 	// Unique identifier for the feed view
 	ID string `json:"id"`
-	// Configuration for selecting activities
+	// Configuration for activity selectors. Logically identical selectors are rejected.
 	ActivitySelectors *[]ActivitySelectorConfig `json:"activity_selectors,omitempty"`
 	Aggregation       *AggregationConfig        `json:"aggregation,omitempty"`
 	Ranking           *RankingConfig            `json:"ranking,omitempty"`
@@ -2148,13 +2148,13 @@ type DeleteFeedViewRequest struct {
 type GetFeedViewRequest struct {
 }
 type GetOrCreateFeedViewRequest struct {
-	// Configuration for selecting activities
+	// Configuration for activity selectors. Logically identical selectors are rejected.
 	ActivitySelectors *[]ActivitySelectorConfig `json:"activity_selectors,omitempty"`
 	Aggregation       *AggregationConfig        `json:"aggregation,omitempty"`
 	Ranking           *RankingConfig            `json:"ranking,omitempty"`
 }
 type UpdateFeedViewRequest struct {
-	// Updated configuration for selecting activities
+	// Configuration for activity selectors. Logically identical selectors are rejected.
 	ActivitySelectors *[]ActivitySelectorConfig `json:"activity_selectors,omitempty"`
 	Aggregation       *AggregationConfig        `json:"aggregation,omitempty"`
 	Ranking           *RankingConfig            `json:"ranking,omitempty"`

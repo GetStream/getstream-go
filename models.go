@@ -7116,7 +7116,7 @@ type FeedGroupResponse struct {
 	DeletedAt         *Timestamp      `json:"deleted_at,omitempty"`
 	// Configuration for activity processors
 	ActivityProcessors []ActivityProcessorConfig `json:"activity_processors,omitempty"`
-	// Configuration for activity selectors
+	// Configuration for activity selectors. Logically identical selectors are rejected.
 	ActivitySelectors  []ActivitySelectorConfigResponse `json:"activity_selectors,omitempty"`
 	ActivityFilter     *ActivityFilterConfig            `json:"activity_filter,omitempty"`
 	ActivityMarks      *ActivityMarksConfig             `json:"activity_marks,omitempty"`
@@ -7457,7 +7457,7 @@ type FeedViewResponse struct {
 	ID string `json:"id"`
 	// When the feed view was last used
 	LastUsedAt *Timestamp `json:"last_used_at,omitempty"`
-	// Configured activity selectors
+	// Configuration for activity selectors. Logically identical selectors are rejected.
 	ActivitySelectors []ActivitySelectorConfigResponse `json:"activity_selectors,omitempty"`
 	Aggregation       *AggregationConfig               `json:"aggregation,omitempty"`
 	Ranking           *RankingConfig                   `json:"ranking,omitempty"`
