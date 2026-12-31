@@ -2,6 +2,45 @@
 
 All notable changes to this project will be documented in this file. Releases are automated by [release-please](https://github.com/googleapis/release-please); see [Conventional Commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [8.9.0](https://github.com/GetStream/getstream-go/compare/v8.8.0...v8.9.0) (2026-12-31)
+
+
+### Features
+
+* add ai_moderation_enabled to AppResponseFields ([668f0d2](https://github.com/GetStream/getstream-go/commit/668f0d2e8064922c2d379916adbf93866c407179))
+* add confidence_level, detection_assessments, investigation, next_steps, original_visibility, recommended_visibility to AgentReviewResponse ([a4e4af9](https://github.com/GetStream/getstream-go/commit/a4e4af9c2566802b598efa085a6b7b96dc4ccc02))
+* add confidence_level, detection_assessments, next_steps, original_visibility, recommended_visibility to AgentReviewSummaryResponse ([a4e4af9](https://github.com/GetStream/getstream-go/commit/a4e4af9c2566802b598efa085a6b7b96dc4ccc02))
+* add daily, stats_pending to GetAgentReviewStatusResponse ([3d9db80](https://github.com/GetStream/getstream-go/commit/3d9db809bf3db608c4265215789c06f58b240447))
+* add delivery to CallSettingsRequest ([3c94a71](https://github.com/GetStream/getstream-go/commit/3c94a71da7148ba324976143a7d1d5cb62fbe1ec))
+* add delivery to CallSettingsResponse ([3c94a71](https://github.com/GetStream/getstream-go/commit/3c94a71da7148ba324976143a7d1d5cb62fbe1ec))
+* add edit_activity, edit_comment to SubmitActionRequest ([681dcba](https://github.com/GetStream/getstream-go/commit/681dcba1b93fe4c9ca784bc767c406426e7af5ee))
+* add feed_groups to EventHook ([95a0a93](https://github.com/GetStream/getstream-go/commit/95a0a932b10786e695ac74e5dd2fdb1851d467bc))
+* add force_moderation to UpdateMessagePartialRequest ([668f0d2](https://github.com/GetStream/getstream-go/commit/668f0d2e8064922c2d379916adbf93866c407179))
+* add force_moderation to UpdateMessageRequest ([668f0d2](https://github.com/GetStream/getstream-go/commit/668f0d2e8064922c2d379916adbf93866c407179))
+* add image_checks to CheckResponse ([b28d62f](https://github.com/GetStream/getstream-go/commit/b28d62fb5877b95b2179da9b53294d1acdc38715))
+* add image_checks to ModerationCheckCompletedEvent ([b28d62f](https://github.com/GetStream/getstream-go/commit/b28d62fb5877b95b2179da9b53294d1acdc38715))
+* add include_visible_activity_count to EnrichmentOptions ([b0d5d14](https://github.com/GetStream/getstream-go/commit/b0d5d14fd02f01a1bb580571f109e06ccbe8b0dc))
+* add include_visible_activity_count, user_id to GetFeedCounts ([b0d5d14](https://github.com/GetStream/getstream-go/commit/b0d5d14fd02f01a1bb580571f109e06ccbe8b0dc))
+* add llm_config to AIImageConfig ([b28d62f](https://github.com/GetStream/getstream-go/commit/b28d62fb5877b95b2179da9b53294d1acdc38715))
+* add llm_config to AIVideoConfig ([e1d3a29](https://github.com/GetStream/getstream-go/commit/e1d3a29949461ad07c1036534854876ba2181f3f))
+* add llm_config to AIVideoConfigRequest ([e1d3a29](https://github.com/GetStream/getstream-go/commit/e1d3a29949461ad07c1036534854876ba2181f3f))
+* add llm_config to AIVideoConfigResponse ([e1d3a29](https://github.com/GetStream/getstream-go/commit/e1d3a29949461ad07c1036534854876ba2181f3f))
+* add matched_terms to SearchResult ([b830f90](https://github.com/GetStream/getstream-go/commit/b830f90db2bfe6b4fb348528bad5d6d47e329f07))
+* add nora_manual_review_filter to FilterConfigResponse ([b28d62f](https://github.com/GetStream/getstream-go/commit/b28d62fb5877b95b2179da9b53294d1acdc38715))
+* add promote_on_last_moderator_leave to ChannelConfig ([25569b3](https://github.com/GetStream/getstream-go/commit/25569b356889049bf53262afc5c3183048710801))
+* add promote_on_last_moderator_leave to ChannelConfigWithInfo ([25569b3](https://github.com/GetStream/getstream-go/commit/25569b356889049bf53262afc5c3183048710801))
+* add promote_on_last_moderator_leave to ChannelTypeConfig ([25569b3](https://github.com/GetStream/getstream-go/commit/25569b356889049bf53262afc5c3183048710801))
+* add promote_on_last_moderator_leave to CreateChannelTypeRequest ([25569b3](https://github.com/GetStream/getstream-go/commit/25569b356889049bf53262afc5c3183048710801))
+* add promote_on_last_moderator_leave to CreateChannelTypeResponse ([25569b3](https://github.com/GetStream/getstream-go/commit/25569b356889049bf53262afc5c3183048710801))
+* add promote_on_last_moderator_leave to GetChannelTypeResponse ([25569b3](https://github.com/GetStream/getstream-go/commit/25569b356889049bf53262afc5c3183048710801))
+* add promote_on_last_moderator_leave to UpdateChannelTypeRequest ([25569b3](https://github.com/GetStream/getstream-go/commit/25569b356889049bf53262afc5c3183048710801))
+* add promote_on_last_moderator_leave to UpdateChannelTypeResponse ([25569b3](https://github.com/GetStream/getstream-go/commit/25569b356889049bf53262afc5c3183048710801))
+* add skip_notification to SetRetentionPolicyRequest ([e1d3a29](https://github.com/GetStream/getstream-go/commit/e1d3a29949461ad07c1036534854876ba2181f3f))
+* add split_message_params to RuleBuilderCondition ([3d9db80](https://github.com/GetStream/getstream-go/commit/3d9db809bf3db608c4265215789c06f58b240447))
+* add visible_activity_count to FeedResponse ([b0d5d14](https://github.com/GetStream/getstream-go/commit/b0d5d14fd02f01a1bb580571f109e06ccbe8b0dc))
+* add visible_activity_count to FeedSuggestionResponse ([b0d5d14](https://github.com/GetStream/getstream-go/commit/b0d5d14fd02f01a1bb580571f109e06ccbe8b0dc))
+* add visible_activity_count to GetFeedCountsResponse ([b0d5d14](https://github.com/GetStream/getstream-go/commit/b0d5d14fd02f01a1bb580571f109e06ccbe8b0dc))
+
 ## [8.8.0](https://github.com/GetStream/getstream-go/compare/v8.7.0...v8.8.0) (2026-12-21)
 
 
