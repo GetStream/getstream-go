@@ -3846,6 +3846,7 @@ type ChannelConfig struct {
 	Mutes                          bool                      `json:"mutes"`
 	Name                           string                    `json:"name"`
 	Polls                          bool                      `json:"polls"`
+	PromoteOnLastModeratorLeave    bool                      `json:"promote_on_last_moderator_leave"`
 	PushNotifications              bool                      `json:"push_notifications"`
 	Quotes                         bool                      `json:"quotes"`
 	Reactions                      bool                      `json:"reactions"`
@@ -3935,6 +3936,7 @@ type ChannelConfigWithInfo struct {
 	Mutes                          bool                      `json:"mutes"`
 	Name                           string                    `json:"name"`
 	Polls                          bool                      `json:"polls"`
+	PromoteOnLastModeratorLeave    bool                      `json:"promote_on_last_moderator_leave"`
 	PushNotifications              bool                      `json:"push_notifications"`
 	Quotes                         bool                      `json:"quotes"`
 	Reactions                      bool                      `json:"reactions"`
@@ -4672,6 +4674,7 @@ type ChannelTypeConfig struct {
 	Mutes                          bool                      `json:"mutes"`
 	Name                           string                    `json:"name"`
 	Polls                          bool                      `json:"polls"`
+	PromoteOnLastModeratorLeave    bool                      `json:"promote_on_last_moderator_leave"`
 	PushNotifications              bool                      `json:"push_notifications"`
 	Quotes                         bool                      `json:"quotes"`
 	Reactions                      bool                      `json:"reactions"`
@@ -5721,6 +5724,7 @@ type CreateChannelTypeResponse struct {
 	Mutes                          bool                `json:"mutes"`
 	Name                           string              `json:"name"`
 	Polls                          bool                `json:"polls"`
+	PromoteOnLastModeratorLeave    bool                `json:"promote_on_last_moderator_leave"`
 	PushNotifications              bool                `json:"push_notifications"`
 	Quotes                         bool                `json:"quotes"`
 	Reactions                      bool                `json:"reactions"`
@@ -8425,6 +8429,7 @@ type GetChannelTypeResponse struct {
 	Mutes                          bool                `json:"mutes"`
 	Name                           string              `json:"name"`
 	Polls                          bool                `json:"polls"`
+	PromoteOnLastModeratorLeave    bool                `json:"promote_on_last_moderator_leave"`
 	PushNotifications              bool                `json:"push_notifications"`
 	Quotes                         bool                `json:"quotes"`
 	Reactions                      bool                `json:"reactions"`
@@ -17098,6 +17103,7 @@ type UpdateChannelTypeResponse struct {
 	Mutes                          bool                `json:"mutes"`
 	Name                           string              `json:"name"`
 	Polls                          bool                `json:"polls"`
+	PromoteOnLastModeratorLeave    bool                `json:"promote_on_last_moderator_leave"`
 	PushNotifications              bool                `json:"push_notifications"`
 	Quotes                         bool                `json:"quotes"`
 	Reactions                      bool                `json:"reactions"`
