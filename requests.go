@@ -584,6 +584,8 @@ type CreateChannelTypeRequest struct {
 	PartitionTtl *string `json:"partition_ttl,omitempty"`
 	// Polls
 	Polls *bool `json:"polls,omitempty"`
+	// When the last channel moderator leaves or is removed, makes the longest-standing member a channel moderator
+	PromoteOnLastModeratorLeave *bool `json:"promote_on_last_moderator_leave,omitempty"`
 	// Default push notification level for the channel type. One of: all, all_mentions, mentions, direct_mentions, none
 	PushLevel *PushLevel `json:"push_level,omitempty"`
 	// Push notifications
@@ -639,20 +641,21 @@ type UpdateChannelTypeRequest struct {
 	AutomodBehavior *ChannelModerationBehavior `json:"automod_behavior,omitempty"`
 	Blocklist       *string                    `json:"blocklist,omitempty"`
 	// What automod or a blocklist does when it matches.
-	BlocklistBehavior   *ChannelModerationBehavior `json:"blocklist_behavior,omitempty"`
-	ConnectEvents       *bool                      `json:"connect_events,omitempty"`
-	CountMessages       *bool                      `json:"count_messages,omitempty"`
-	CustomEvents        *bool                      `json:"custom_events,omitempty"`
-	DeliveryEvents      *bool                      `json:"delivery_events,omitempty"`
-	MarkMessagesPending *bool                      `json:"mark_messages_pending,omitempty"`
-	MaxMessageLength    *int                       `json:"max_message_length,omitempty"`
-	MessageDeleteWindow *int                       `json:"message_delete_window,omitempty"`
-	MessageEditWindow   *int                       `json:"message_edit_window,omitempty"`
-	MessageRetention    *string                    `json:"message_retention,omitempty"`
-	Mutes               *bool                      `json:"mutes,omitempty"`
-	PartitionSize       *int                       `json:"partition_size,omitempty"`
-	PartitionTtl        *string                    `json:"partition_ttl,omitempty"`
-	Polls               *bool                      `json:"polls,omitempty"`
+	BlocklistBehavior           *ChannelModerationBehavior `json:"blocklist_behavior,omitempty"`
+	ConnectEvents               *bool                      `json:"connect_events,omitempty"`
+	CountMessages               *bool                      `json:"count_messages,omitempty"`
+	CustomEvents                *bool                      `json:"custom_events,omitempty"`
+	DeliveryEvents              *bool                      `json:"delivery_events,omitempty"`
+	MarkMessagesPending         *bool                      `json:"mark_messages_pending,omitempty"`
+	MaxMessageLength            *int                       `json:"max_message_length,omitempty"`
+	MessageDeleteWindow         *int                       `json:"message_delete_window,omitempty"`
+	MessageEditWindow           *int                       `json:"message_edit_window,omitempty"`
+	MessageRetention            *string                    `json:"message_retention,omitempty"`
+	Mutes                       *bool                      `json:"mutes,omitempty"`
+	PartitionSize               *int                       `json:"partition_size,omitempty"`
+	PartitionTtl                *string                    `json:"partition_ttl,omitempty"`
+	Polls                       *bool                      `json:"polls,omitempty"`
+	PromoteOnLastModeratorLeave *bool                      `json:"promote_on_last_moderator_leave,omitempty"`
 	// Sets the push notification level for a channel type
 	PushLevel                      *PushLevel          `json:"push_level,omitempty"`
 	PushNotifications              *bool               `json:"push_notifications,omitempty"`
